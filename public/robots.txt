@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hotelriwaazinn.example/sitemap-index.xml
