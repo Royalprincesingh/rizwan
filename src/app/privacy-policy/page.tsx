@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
       <PageHero
         eyebrow="PRIVACY & DATA POLICY"
         title="Privacy by Design, Simple & Transparent"
-        copy="This website operates as a pure static portal. We do not sell, store, or harvest personal data."
+        copy="Booking enquiries are prepared in your browser and shared with your chosen hotel when you send them via WhatsApp."
         breadcrumbs={[{ label: 'Privacy Policy' }]}
       />
 
@@ -50,10 +50,7 @@ export default function PrivacyPolicyPage() {
                   1. Information You Enter
                 </h3>
                 <p style={{ color: 'var(--ref-muted-text)', margin: 0 }}>
-                  The booking enquiry form on this website is processed entirely in your web browser. When
-                  you click to copy your enquiry or send via WhatsApp, the formatted message is generated
-                  locally on your device. We do not store or transmit your enquiry to any centralized database
-                  server.
+                  The public booking enquiry form prepares your details in your browser and opens WhatsApp. The website does not create a reservation from this form. If you send the enquiry, WhatsApp and the selected hotel receive your details. Hotel staff may keep booking and guest records for reservation management.
                 </p>
               </div>
 

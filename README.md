@@ -14,3 +14,13 @@ npm run lint     # Run ESLint checks
 ```
 
 Before production deployment, configure verified business details in `src/data/hotel.ts`.
+
+## WhatsApp enquiries and media uploads
+
+Set `RIWAAZ_ADMIN_PASSWORD` to a unique password of at least 16 characters in the server environment before opening /admin. Use HTTPS in production. No default admin password is included.
+
+Optional: set `RIWAAZ_MEDIA_DIR` to a writable persistent directory outside the application release (e.g. /var/lib/riwaaz/media). Set `RIWAAZ_CMS_FILE` to the existing or migrated CMS JSON path; copy existing runtime data before changing this path. Back up both locations. Use a persistent Node.js server with one application instance; ephemeral/serverless filesystems and static export are not supported for uploads. Set reverse-proxy request body size to at least 9 MB.
+
+Admin > Property Management: upload hotel cover/hero photo and change WhatsApp number. Room Management: replace room cover photo. Photos & Gallery: upload up to 20 photos per batch, replace and remove entries. Website Media Library: replace bundled assets under public/images and public/logo or restore originals; replaces all uses of the same path. JPG, PNG and WebP only, 8 MB per file. Uploaded files are retained when a reference is removed to avoid breaking shared images; periodically review storage.
+
+Public booking is WhatsApp enquiry only, no payment or confirmed booking. Customer must press Send. Run `npm run test:whatsapp` and `npm run build`, then test both locations, admin login, uploads, image replacement and restart persistence before production rollout.

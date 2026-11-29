@@ -9,7 +9,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Real Hotel Photos & Visual Tour | Hotel Riwaaz Inn, Lucknow',
   description:
-    'Browse verified authentic photographs of the exterior, wood-finish guest rooms, black marble reception, bathrooms, and corridors at Hotel Riwaaz Inn, Sitapur Road, Lucknow.',
+    'Browse exterior, room, reception, bathroom and dining photos across Hotel Riwaaz Inn locations in Lucknow.',
 };
 
 export default function GalleryPage() {
@@ -20,7 +20,7 @@ export default function GalleryPage() {
       <PageHero
         eyebrow="VERIFIED PHOTOGRAPHY & VISUAL TOUR"
         title="The Authentic Riwaaz Experience"
-        copy="Every photograph presented below was captured on-site at our Sitapur Road property. Explore our real reception, air-conditioned guest rooms, and private ensuite bathrooms."
+        copy="Explore photos by hotel location, including reception, guest rooms and bathrooms."
         breadcrumbs={[{ label: 'Property Gallery' }]}
       />
 
@@ -59,10 +59,10 @@ export default function GalleryPage() {
               </div>
               <div>
                 <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '18px', color: 'var(--ref-deep-navy)', margin: '0 0 2px' }}>
-                  100% Genuine Physical Property Photography
+                  Explore Hotel Riwaaz Inn Properties
                 </h3>
                 <p style={{ color: 'var(--ref-muted-text)', fontSize: '13px', margin: 0 }}>
-                  Captured at Plot No. 45, Sitapur Road (Kamlabad, Mubarakpur), Lucknow. Click any image to view in full resolution.
+                  Select a hotel location and click any image to view it in full resolution.
                 </p>
               </div>
             </div>

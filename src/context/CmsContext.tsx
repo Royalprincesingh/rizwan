@@ -51,10 +51,10 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
             },
             properties: data.properties,
             offers: Array.isArray(data.offers) ? data.offers : initialCmsDatabase.offers,
-            bookings: Array.isArray(data.bookings) ? data.bookings : initialCmsDatabase.bookings,
+            bookings: Array.isArray(data.bookings) ? data.bookings : [],
             customers: Array.isArray(data.customers)
               ? data.customers
-              : initialCmsDatabase.customers,
+              : [],
           });
         }
       })
@@ -75,12 +75,14 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nextDb),
       });
-      if (res.ok) {
-        const saved = (await res.json()) as CmsDatabase;
-        setDb(saved);
-      }
+      if (!res.ok) throw new Error('CMS save failed');
+      const saved = (await res.json()) as CmsDatabase;
+      setDb(saved);
     } catch (err) {
       console.error('Failed to persist CMS changes:', err);
+      const latest = await fetch('/api/cms',{cache:'no-store'}).catch(()=>null);
+      if(latest?.ok) setDb(await latest.json());
+      throw err;
     }
   }, []);
 

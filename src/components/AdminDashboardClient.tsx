@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { useCms } from '@/context/CmsContext';
 import { normalizeWhatsApp } from '@/lib/whatsappBooking.mjs';
+import AdminImageUpload from './AdminImageUpload';
+import WebsiteMediaManager from './WebsiteMediaManager';
 import {
   HotelProperty,
   PropertyAmenity,
@@ -39,7 +41,8 @@ type AdminTab =
   | 'gallery'
   | 'amenities'
   | 'reports'
-  | 'content';
+  | 'content'
+  | 'media';
 
 const navItems: { id: AdminTab; label: string; Icon: React.ElementType }[] = [
   { id: 'properties', label: 'Property Management', Icon: Building2 },
@@ -49,13 +52,14 @@ const navItems: { id: AdminTab; label: string; Icon: React.ElementType }[] = [
   { id: 'calendar', label: 'Availability Calendar', Icon: CalendarDays },
   { id: 'customers', label: 'Customer Management', Icon: Users },
   { id: 'gallery', label: 'Photos & Gallery', Icon: ImageIcon },
+  { id: 'media', label: 'Website Media Library', Icon: ImageIcon },
   { id: 'amenities', label: 'Amenities Management', Icon: Sparkles },
   { id: 'reports', label: 'Payments & Reports', Icon: BarChart3 },
   { id: 'content', label: 'Website Content Management', Icon: FileText },
 ];
 
 export default function AdminDashboardClient() {
-  const { db, saveDatabase, resetDatabase } = useCms();
+  const { db, saveDatabase, resetDatabase, isHydrated, cmsLoadFailed } = useCms();
   const [activeTab, setActiveTab] = useState<AdminTab>('properties');
   const [selectedPropId, setSelectedPropId] = useState<string>(
     db.properties[0]?.id || 'prop-01'
@@ -409,6 +413,8 @@ export default function AdminDashboardClient() {
     return { totalRevenue, paidRevenue, totalBookings: activeBookings.length, byProperty };
   }, [db]);
 
+  if(!isHydrated) return <p role="status">Loading admin data…</p>;
+  if(cmsLoadFailed) return <p role="alert">Unable to load admin data. Please reload.</p>;
   return (
     <div className="mp-admin-shell">
       {/* Top Admin Header Bar */}
@@ -428,9 +434,11 @@ export default function AdminDashboardClient() {
               <ExternalLink size={15} />
               <span>View Live Website</span>
             </Link>
+            <button type="button" className="mp-btn-outline light" onClick={async()=>{const res=await fetch('/api/admin/session',{method:'DELETE'});if(res.ok)window.location.reload();else notify('Sign out failed');}}>Sign out</button>
             <button
               type="button"
               onClick={async () => {
+                if(!window.confirm('Reset all CMS data to defaults?'))return;
                 await resetDatabase();
                 notify('Demo data restored to clean initial state.');
               }}
@@ -487,6 +495,7 @@ export default function AdminDashboardClient() {
             </div>
           )}
 
+          {activeTab==='media' && <WebsiteMediaManager/>}
           {/* 1. PROPERTY MANAGEMENT (+ ADD 3RD HOTEL WITHOUT REBUILDING) */}
           {activeTab === 'properties' && (
             <div className="mp-admin-panel-card">
@@ -528,6 +537,7 @@ export default function AdminDashboardClient() {
                       </div>
                     </div>
 
+                    <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap',margin:'12px 0'}}><img src={prop.heroImage} alt={prop.shortName} style={{width:160,height:95,objectFit:'cover',borderRadius:8}}/><AdminImageUpload label="Upload hotel / hero photo" onUploaded={async urls=>{await handleUpdatePropertyField(prop.id,'heroImage',urls[0]);}}/></div>
                     <div className="mp-admin-form-grid">
                       <label>
                         <span>Property Display Name</span>
@@ -662,6 +672,7 @@ export default function AdminDashboardClient() {
                         <Trash2 size={14} /> Remove
                       </button>
                     </div>
+                    <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap',margin:'12px 0'}}><img src={room.image} alt={room.name} style={{width:160,height:95,objectFit:'cover',borderRadius:8}}/><AdminImageUpload label="Replace room cover photo" onUploaded={async urls=>{const next=structuredClone(db);const target=next.properties.find(p=>p.id===currentProperty.id)?.rooms.find(r=>r.id===room.id);if(!target)throw Error('Room not found');target.image=urls[0];await saveDatabase(next);notify('Room photo updated.');}}/></div>
                     <div className="mp-admin-form-grid">
                       <label>
                         <span>Total Inventory</span>
@@ -1056,6 +1067,7 @@ export default function AdminDashboardClient() {
               <h2>7. Photos &amp; Gallery &mdash; {currentProperty.shortName}</h2>
               <p>Manage separate authentic photographs for {currentProperty.shortName}.</p>
 
+              <div className="mp-admin-add-card"><h3>Upload multiple gallery photos</h3><p>Select the category and optional caption below before uploading.</p><AdminImageUpload key={currentProperty.id} multiple label="Upload gallery photos" onUploaded={async urls=>{const next=structuredClone(db);const prop=next.properties.find(p=>p.id===currentProperty.id);if(!prop)throw Error('Hotel not found');prop.photos.unshift(...urls.map((src,i)=>({id:crypto.randomUUID(),src,caption:newPhotoCaption.trim()||prop.shortName+' Gallery '+(i+1),category:newPhotoCategory})));await saveDatabase(next);notify(urls.length+' photos uploaded.');}}/></div>
               <div className="mp-admin-photo-grid">
                 {currentProperty.photos.map((ph) => (
                   <div key={ph.id} className="mp-admin-photo-card">
@@ -1063,6 +1075,7 @@ export default function AdminDashboardClient() {
                     <div className="mp-admin-photo-meta">
                       <span>{ph.category}</span>
                       <strong>{ph.caption}</strong>
+                      <AdminImageUpload label="Replace photo" onUploaded={async urls=>{const next=structuredClone(db);const photo=next.properties.find(p=>p.id===currentProperty.id)?.photos.find(p=>p.id===ph.id);if(!photo)throw Error('Photo not found');photo.src=urls[0];await saveDatabase(next);notify('Photo replaced.');}}/>
                       <button
                         type="button"
                         onClick={async () => {

@@ -20,7 +20,7 @@ export default function GalleryGrid() {
       : []
   );
 
-  const categories = ['All', 'Exterior', 'Rooms', 'Interiors', 'Bathroom'];
+  const categories = ['All', 'Exterior', 'Rooms', 'Interiors', 'Bathroom', 'Dining'];
 
   const filteredItems =
     activeCategory === 'All'
