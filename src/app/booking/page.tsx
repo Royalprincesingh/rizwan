@@ -5,7 +5,7 @@ import UnifiedBookingEngine from '@/components/UnifiedBookingEngine';
 export const metadata: Metadata = {
   title: 'WhatsApp Booking Enquiry | Hotel Riwaaz Inn — Location 01 & Location 02, Lucknow',
   description:
-    'Choose your Hotel Riwaaz Inn location in Lucknow and send stay details to the selected hotel's WhatsApp reception.',
+    'Choose your Hotel Riwaaz Inn location in Lucknow and send stay details to the selected hotel on WhatsApp.',
 };
 
 export default function BookingPage() {
