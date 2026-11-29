@@ -24,6 +24,8 @@ import { useCms } from '@/context/CmsContext';
 import { normalizeWhatsApp, indiaToday } from '@/lib/whatsappBooking.mjs';
 import AdminImageUpload from './AdminImageUpload';
 import WebsiteMediaManager from './WebsiteMediaManager';
+import RoomCardManager from './RoomCardManager';
+import ReviewManager from './ReviewManager';
 import {
   HotelProperty,
   PropertyAmenity,
@@ -42,11 +44,13 @@ type AdminTab =
   | 'amenities'
   | 'reports'
   | 'content'
-  | 'media';
+  | 'media'
+  | 'reviews';
 
 const navItems: { id: AdminTab; label: string; Icon: React.ElementType }[] = [
   { id: 'properties', label: 'Property Management', Icon: Building2 },
-  { id: 'rooms', label: 'Room Management', Icon: BedDouble },
+  { id: 'rooms', label: 'Room Cards', Icon: BedDouble },
+  { id: 'reviews', label: 'Guest Reviews', Icon: Users },
   { id: 'bookings', label: 'Booking Management', Icon: ClipboardList },
   { id: 'pricing', label: 'Room Pricing & Offers', Icon: Tag },
   { id: 'calendar', label: 'Availability Calendar', Icon: CalendarDays },
@@ -73,9 +77,6 @@ export default function AdminDashboardClient() {
   const [newPropAddress, setNewPropAddress] = useState('');
   const [newPropPhone, setNewPropPhone] = useState('+91 87650 00122');
 
-  const [newRoomName, setNewRoomName] = useState('');
-  const [newRoomPrice, setNewRoomPrice] = useState('2299');
-  const [newRoomInventory, setNewRoomInventory] = useState('6');
 
   const [newPromoCode, setNewPromoCode] = useState('');
   const [newPromoTitle, setNewPromoTitle] = useState('');
@@ -230,54 +231,6 @@ export default function AdminDashboardClient() {
     notify(`Added ${createdProp.shortName}! Live on Homepage, Header & Booking System.`);
   };
 
-  const handleAddRoom = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentProperty || !newRoomName.trim()) return;
-    const next = structuredClone(db);
-    const prop = next.properties.find((p) => p.id === currentProperty.id);
-    if (!prop) return;
-
-    const offer = Math.max(500, Number(newRoomPrice) || 2299);
-    const inv = Math.max(1, Number(newRoomInventory) || 5);
-    const newRoom: RoomCategoryItem = {
-      id: `rm-${Date.now()}`,
-      propertyId: prop.id,
-      name: newRoomName.trim(),
-      tagline: 'Thoughtfully appointed AC accommodation with attached private bath',
-      bedType: 'King / Double Bed',
-      areaSqFt: 250,
-      capacity: '2 Adults',
-      maxAdults: 2,
-      basePrice: Math.round(offer * 1.2),
-      offerPrice: offer,
-      totalInventory: inv,
-      availableCount: inv,
-      image: '/images/hotel/property-07.webp',
-      badge: 'New Room',
-      features: ['Split AC', 'Free Wi-Fi', 'Smart TV', '24×7 Power Backup'],
-      blockedDates: [],
-    };
-    prop.rooms.push(newRoom);
-    prop.startingPrice = Math.min(...prop.rooms.map((r) => r.offerPrice));
-    await saveDatabase(next);
-    setNewRoomName('');
-    notify(`Room "${newRoom.name}" added to ${prop.shortName}.`);
-  };
-
-  const handleDeleteRoom = async (roomId: string) => {
-    if (!currentProperty) return;
-    const next = structuredClone(db);
-    const prop = next.properties.find((p) => p.id === currentProperty.id);
-    if (!prop || prop.rooms.length <= 1) {
-      notify('Each property must keep at least 1 room category.');
-      return;
-    }
-    prop.rooms = prop.rooms.filter((r) => r.id !== roomId);
-    prop.startingPrice = Math.min(...prop.rooms.map((r) => r.offerPrice));
-    await saveDatabase(next);
-    notify('Room removed.');
-  };
-
   const handleRoomPriceOrAvailChange = async (
     propId: string,
     roomId: string,
@@ -289,7 +242,8 @@ export default function AdminDashboardClient() {
     const room = prop?.rooms.find((r) => r.id === roomId);
     if (!prop || !room) return;
     room[field] = Math.max(0, val);
-    prop.startingPrice = Math.min(...prop.rooms.map((r) => r.offerPrice));
+    const published = prop.rooms.filter(r=>r.published!==false);
+    prop.startingPrice = published.length ? Math.min(...published.map(r=>r.offerPrice)) : 0;
     await saveDatabase(next);
     notify('Room pricing / inventory updated live.');
   };
@@ -477,7 +431,7 @@ export default function AdminDashboardClient() {
         {/* Right Workspace Panel */}
         <div className="mp-admin-main">
           {/* Global Property Selector Bar for Property-Scoped Modules */}
-          {['rooms', 'pricing', 'calendar', 'gallery', 'amenities'].includes(activeTab) && (
+          {['rooms', 'reviews', 'pricing', 'calendar', 'gallery', 'amenities'].includes(activeTab) && (
             <div className="mp-admin-prop-switcher">
               <span>Managing Property:</span>
               <div className="mp-property-tabs">
@@ -669,119 +623,8 @@ export default function AdminDashboardClient() {
             </div>
           )}
 
-          {/* 2. ROOM MANAGEMENT */}
-          {activeTab === 'rooms' && currentProperty && (
-            <div className="mp-admin-panel-card">
-              <h2>2. Room Management &mdash; {currentProperty.shortName}</h2>
-              <p>Each hotel manages its own room categories, occupancy, and inventory count.</p>
-
-              <div className="mp-admin-stack">
-                {currentProperty.rooms.map((room) => (
-                  <div key={room.id} className="mp-admin-item-box">
-                    <div className="mp-admin-item-head">
-                      <div>
-                        <strong>{room.name}</strong>
-                        <small style={{ display: 'block', color: '#666' }}>
-                          {room.bedType} &middot; {room.areaSqFt} sq.ft &middot; {room.capacity}
-                        </small>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteRoom(room.id)}
-                        className="mp-btn-danger-sm"
-                      >
-                        <Trash2 size={14} /> Remove
-                      </button>
-                    </div>
-                    <div style={{display:'flex',gap:16,alignItems:'center',flexWrap:'wrap',margin:'12px 0'}}><img src={room.image} alt={room.name} style={{width:160,height:95,objectFit:'cover',borderRadius:8}}/><AdminImageUpload label="Replace room cover photo" onUploaded={async urls=>{const next=structuredClone(db);const target=next.properties.find(p=>p.id===currentProperty.id)?.rooms.find(r=>r.id===room.id);if(!target)throw Error('Room not found');target.image=urls[0];await saveDatabase(next);notify('Room photo updated.');}}/></div>
-                    <div className="mp-admin-form-grid">
-                      <label>
-                        <span>Total Inventory</span>
-                        <input
-                          type="number"
-                          value={room.totalInventory}
-                          onChange={(e) =>
-                            handleRoomPriceOrAvailChange(
-                              currentProperty.id,
-                              room.id,
-                              'totalInventory',
-                              Number(e.target.value)
-                            )
-                          }
-                        />
-                      </label>
-                      <label>
-                        <span>Currently Available</span>
-                        <input
-                          type="number"
-                          value={room.availableCount}
-                          onChange={(e) =>
-                            handleRoomPriceOrAvailChange(
-                              currentProperty.id,
-                              room.id,
-                              'availableCount',
-                              Number(e.target.value)
-                            )
-                          }
-                        />
-                      </label>
-                      <label>
-                        <span>Offer Tariff (₹/night)</span>
-                        <input
-                          type="number"
-                          value={room.offerPrice}
-                          onChange={(e) =>
-                            handleRoomPriceOrAvailChange(
-                              currentProperty.id,
-                              room.id,
-                              'offerPrice',
-                              Number(e.target.value)
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <form onSubmit={handleAddRoom} className="mp-admin-add-card">
-                <h3>
-                  <Plus size={17} /> Add New Room Category to {currentProperty.shortName}
-                </h3>
-                <div className="mp-admin-form-grid">
-                  <label>
-                    <span>Room Category Name *</span>
-                    <input
-                      required
-                      placeholder="e.g. Royal Heritage Club Suite"
-                      value={newRoomName}
-                      onChange={(e) => setNewRoomName(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    <span>Nightly Tariff (₹)</span>
-                    <input
-                      type="number"
-                      value={newRoomPrice}
-                      onChange={(e) => setNewRoomPrice(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    <span>Total Rooms</span>
-                    <input
-                      type="number"
-                      value={newRoomInventory}
-                      onChange={(e) => setNewRoomInventory(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <button type="submit" className="mp-btn-gold" style={{ marginTop: '12px' }}>
-                  <Plus size={15} /> Add Room Category
-                </button>
-              </form>
-            </div>
-          )}
+          {activeTab==='rooms' && currentProperty && <RoomCardManager key={currentProperty.id} property={currentProperty}/>}
+          {activeTab==='reviews' && currentProperty && <ReviewManager key={currentProperty.id} property={currentProperty}/>}
 
           {/* 3. BOOKING MANAGEMENT */}
           {activeTab === 'bookings' && (

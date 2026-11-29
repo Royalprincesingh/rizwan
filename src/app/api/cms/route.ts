@@ -2,11 +2,12 @@ import {NextResponse} from 'next/server';
 import {readCmsStore,writeCmsStore} from '@/lib/cmsServerStore';
 import {isAdmin,sameOrigin} from '@/lib/adminSession';
 import {CmsDatabase,initialCmsDatabase} from '@/data/multiPropertyData';
+import { publicProperty } from '@/lib/publicProperty';
 export const dynamic='force-dynamic';
 export async function GET(){
  try {
  const db=readCmsStore();
- const data=await isAdmin()?db:{brandContent:db.brandContent,properties:db.properties.filter(p=>p.active),offers:db.offers.filter(o=>o.active),bookings:[],customers:[]};
+ const data=await isAdmin()?db:{brandContent:db.brandContent,properties:db.properties.filter(p=>p.active).map(publicProperty),offers:db.offers.filter(o=>o.active),bookings:[],customers:[]};
  return NextResponse.json(data,{headers:{'Cache-Control':'private, no-store'}});
  } catch { return NextResponse.json({error:'CMS data could not be read'},{status:500}); }
 }

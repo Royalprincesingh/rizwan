@@ -287,6 +287,7 @@ export default function SinglePropertyPageClient({ slug }: { slug: string }) {
             </div>
           </div>
 
+          {!property.reviews.length && <p>Guest reviews will be added soon.</p>}
           <div className="mp-reviews-grid">
             {property.reviews.map((rev) => (
               <article key={rev.id} className="mp-review-card">

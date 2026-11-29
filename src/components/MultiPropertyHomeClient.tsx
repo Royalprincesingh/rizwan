@@ -431,7 +431,7 @@ export default function MultiPropertyHomeClient() {
             </div>
 
             <div className="lh-rooms-grid">
-              {filteredRooms.slice(0, 6).map((room) => (
+              {filteredRooms.map((room) => (
                 <article key={room.id} className="lh-room-card">
                   <div className="lh-room-media">
                     <img
@@ -608,14 +608,14 @@ export default function MultiPropertyHomeClient() {
 
             <div className="lh-section-header-center">
               <SectionLotus dark />
-              <p className="lh-eyebrow is-gold">VERIFIED GUEST EXPERIENCES</p>
+              <p className="lh-eyebrow is-gold">GUEST EXPERIENCES</p>
               <h2 className="lh-title is-light">Loved Across Both Lucknow Hotels</h2>
               <p className="lh-subtitle is-light">
-                Independent guest ratings for each branch, united by our signature Awadhi warmth,
-                spotless rooms, and attentive 24×7 service.
+                Guest feedback shared for each hotel location.
               </p>
             </div>
 
+            {!activeProperties.some(p=>p.reviews.length) && <p className="lh-subtitle is-light">Guest reviews will be added soon.</p>}
             <div className="lh-reviews-grid">
               {activeProperties.flatMap((prop) =>
                 prop.reviews.map((rev) => (
@@ -639,9 +639,7 @@ export default function MultiPropertyHomeClient() {
                           {rev.tripType} &middot; {rev.date}
                         </span>
                       </div>
-                      <span className="lh-verified-stay-pill">
-                        <CheckCircle2 size={11} /> Verified
-                      </span>
+
                     </div>
                   </article>
                 ))

@@ -21,6 +21,7 @@ export interface RoomCategoryItem {
   image: string;
   badge?: string;
   features: string[];
+  published?: boolean;
   blockedDates: string[]; // ISO YYYY-MM-DD dates closed for booking
 }
 
@@ -39,6 +40,8 @@ export interface PropertyReview {
   rating: number;
   date: string;
   comment: string;
+  published?: boolean;
+  source?: string;
 }
 
 export interface HotelProperty {

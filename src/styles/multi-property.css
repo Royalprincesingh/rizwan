@@ -6081,3 +6081,5 @@ footer.ref-site-footer {
 .admin-banner-slot img.admin-banner-mobile{height:220px}
 .admin-banner-slot h3,.admin-banner-slot p{margin:0}
 .admin-media-card small,.admin-media-card strong{overflow-wrap:anywhere}
+
+.admin-room-edit-photo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0}.admin-room-edit-photo>img,.admin-room-edit-photo>div:first-child{width:min(100%,240px);height:145px;object-fit:cover;border-radius:8px;background:#eeeae4;display:grid;place-items:center}.admin-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mp-admin-form-grid textarea{width:100%;border:1px solid #ddd4c8;border-radius:7px;padding:10px;font:inherit;resize:vertical}.admin-media-card p{margin:0;overflow-wrap:anywhere}.admin-media-card small{color:#626262}

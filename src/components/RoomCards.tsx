@@ -41,6 +41,7 @@ export default function RoomCards() {
         ))}
       </div>
 
+      {!items.length && <p>No room cards are currently listed for this location. Contact reception for details.</p>}
       <div className="lh-rooms-grid">
         {items.map((room) => (
           <article key={room.id} className="lh-room-card">
@@ -54,7 +55,7 @@ export default function RoomCards() {
               <span className="lh-room-code-tag">{room.property.code}</span>
               <span className="lh-room-avail-tag">
                 <ShieldCheck size={12} />
-                {room.availableCount} Left
+                Enquire for Availability
               </span>
               <button
                 type="button"
@@ -157,7 +158,7 @@ export default function RoomCards() {
                 <div>
                   <span>Availability</span>
                   <strong style={{ color: '#15803d' }}>
-                    {quickViewRoom.availableCount} Rooms Open
+                    Confirm with Reception
                   </strong>
                 </div>
               </div>

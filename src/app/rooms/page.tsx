@@ -40,18 +40,6 @@ const roomInclusions = [
   { icon: CheckCircle2, label: 'Daily Housekeeping', desc: 'Disciplined cleaning routines ensuring immaculate cleanliness throughout.' },
 ];
 
-const comparisonData = [
-  { feature: 'Approximate Room Area', deluxe: '~240 sq. ft.', executive: '~280 sq. ft.', classic: '~200 sq. ft.' },
-  { feature: 'Bed Configuration', deluxe: 'Double Bed (Comfort Spring)', executive: 'King Size Double Bed', classic: 'Double Bed' },
-  { feature: 'Ideal Guest Capacity', deluxe: '2 Adults + 1 Child', executive: '2 - 3 Adults', classic: '1 - 2 Guests' },
-  { feature: 'Air Conditioning', deluxe: 'Split AC Included', executive: 'Split AC Included', classic: 'Split AC Included' },
-  { feature: 'Private Attached Bathroom', deluxe: 'Yes (with Geyser)', executive: 'Yes (with Geyser & Luxury Tiles)', classic: 'Yes (with Geyser)' },
-  { feature: 'Television', deluxe: 'Mounted LED TV', executive: 'Smart LED TV', classic: 'Mounted LED TV' },
-  { feature: 'High-Speed Wi-Fi', deluxe: 'Complimentary', executive: 'Complimentary', classic: 'Complimentary' },
-  { feature: '24/7 Generator Power Backup', deluxe: 'Full Backup', executive: 'Full Backup', classic: 'Full Backup' },
-  { feature: 'In-Room Dining Service', deluxe: 'Available', executive: 'Available with Priority Service', classic: 'Available' },
-];
-
 export default function RoomsPage() {
   const tel = hotel.phone.replace(/\s/g, '');
 
@@ -79,63 +67,6 @@ export default function RoomsPage() {
             </p>
           </div>
           <RoomCards />
-        </div>
-      </section>
-
-      {/* Room Comparison Table */}
-      <section className="section" style={{ backgroundColor: '#FFFFFF' }}>
-        <div className="shell">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow" style={{ color: 'var(--ref-dark-gold)' }}>DETAILED SPECIFICATIONS</p>
-              <h2 style={{ fontFamily: 'var(--font-serif)', color: 'var(--ref-deep-navy)' }}>
-                Room Features Comparison
-              </h2>
-            </div>
-            <p className="lede" style={{ color: 'var(--ref-muted-text)' }}>
-              A transparent side-by-side overview of our accommodation options.
-            </p>
-          </div>
-
-          <div
-            style={{
-              backgroundColor: 'var(--ref-warm-ivory)',
-              border: '1.5px solid var(--ref-border-gold)',
-              borderRadius: '20px',
-              overflow: 'hidden',
-              boxShadow: '0 8px 24px rgba(7, 19, 31, 0.04)',
-            }}
-          >
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
-                <thead>
-                  <tr style={{ backgroundColor: 'var(--ref-deep-navy)', color: '#FFFFFF' }}>
-                    <th style={{ padding: '18px 24px', fontFamily: 'var(--font-serif)', fontSize: '15px' }}>Feature / Inclusions</th>
-                    <th style={{ padding: '18px 24px', fontFamily: 'var(--font-serif)', fontSize: '15px', color: 'var(--ref-royal-gold)' }}>Deluxe Double Room</th>
-                    <th style={{ padding: '18px 24px', fontFamily: 'var(--font-serif)', fontSize: '15px', color: 'var(--ref-royal-gold)' }}>Executive King Room</th>
-                    <th style={{ padding: '18px 24px', fontFamily: 'var(--font-serif)', fontSize: '15px', color: 'var(--ref-royal-gold)' }}>Classic Guest Room</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {comparisonData.map((row, idx) => (
-                    <tr
-                      key={idx}
-                      style={{
-                        backgroundColor: idx % 2 === 0 ? '#FFFFFF' : 'var(--ref-warm-ivory)',
-                        borderBottom: '1px solid rgba(231, 214, 174, 0.4)',
-                        fontSize: '13.5px',
-                      }}
-                    >
-                      <td style={{ padding: '16px 24px', fontWeight: 600, color: 'var(--ref-deep-navy)' }}>{row.feature}</td>
-                      <td style={{ padding: '16px 24px', color: 'var(--ref-dark-text)' }}>{row.deluxe}</td>
-                      <td style={{ padding: '16px 24px', color: 'var(--ref-dark-text)', fontWeight: 500 }}>{row.executive}</td>
-                      <td style={{ padding: '16px 24px', color: 'var(--ref-dark-text)' }}>{row.classic}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </section>
 

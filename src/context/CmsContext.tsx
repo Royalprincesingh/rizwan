@@ -8,6 +8,8 @@ import {
   initialCmsDatabase,
 } from '@/data/multiPropertyData';
 
+import { publicProperty } from '@/lib/publicProperty';
+
 interface CmsContextValue {
   db: CmsDatabase;
   activeProperties: HotelProperty[];
@@ -23,7 +25,7 @@ interface CmsContextValue {
 
 const CmsContext = createContext<CmsContextValue>({
   db: initialCmsDatabase,
-  activeProperties: initialCmsDatabase.properties.filter((p) => p.active),
+  activeProperties: initialCmsDatabase.properties.filter((p) => p.active).map(publicProperty),
   isHydrated: false,
   cmsLoadFailed: false,
   cmsSaveError: '',
@@ -125,7 +127,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const activeProperties = db.properties.filter((p) => p.active);
+  const activeProperties = db.properties.filter((p) => p.active).map(publicProperty);
 
   return (
     <CmsContext.Provider
