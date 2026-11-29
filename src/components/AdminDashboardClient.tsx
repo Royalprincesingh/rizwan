@@ -82,7 +82,7 @@ export default function AdminDashboardClient() {
   const [newPromoPercent, setNewPromoPercent] = useState('10');
   const [newPromoProp, setNewPromoProp] = useState('all');
 
-  const [newPhotoUrl, setNewPhotoUrl] = useState('/images/editorial/room.webp');
+  const [newPhotoUrl, setNewPhotoUrl] = useState('');
   const [newPhotoCaption, setNewPhotoCaption] = useState('');
   const [newPhotoCategory, setNewPhotoCategory] = useState<PropertyPhoto['category']>('Rooms');
 
@@ -1067,7 +1067,21 @@ export default function AdminDashboardClient() {
               <h2>7. Photos &amp; Gallery &mdash; {currentProperty.shortName}</h2>
               <p>Manage photographs for {currentProperty.shortName}. Upload actual property photos with the correct category. Existing concept and editorial placeholders are hidden on the public Gallery page; upload or replace them with genuine property photos here.</p>
 
-              <div className="mp-admin-add-card"><h3>Upload multiple gallery photos</h3><p>Select the category and optional caption below before uploading.</p><AdminImageUpload key={currentProperty.id} multiple label="Upload gallery photos" onUploaded={async urls=>{const next=structuredClone(db);const prop=next.properties.find(p=>p.id===currentProperty.id);if(!prop)throw Error('Hotel not found');prop.photos.unshift(...urls.map((src,i)=>({id:crypto.randomUUID(),src,caption:newPhotoCaption.trim()||prop.shortName+' Gallery '+(i+1),category:newPhotoCategory})));await saveDatabase(next);notify(urls.length+' photos uploaded.');}}/></div>
+              <div className="mp-admin-add-card">
+                <h3>Upload photos to {currentProperty.shortName}</h3>
+                <p>Choose the category and caption before uploading. New photos appear automatically at the top of this hotel's editorial gallery.</p>
+                <div className="mp-admin-form-grid">
+                  <label><span>Category</span><select value={newPhotoCategory} onChange={e=>setNewPhotoCategory(e.target.value as PropertyPhoto['category'])}>{['Exterior','Rooms','Interiors','Bathroom','Dining'].map(cat=><option key={cat} value={cat}>{cat==='Interiors'?'Reception & interiors':cat}</option>)}</select></label>
+                  <label><span>Photo title (optional)</span><input value={newPhotoCaption} onChange={e=>setNewPhotoCaption(e.target.value)} maxLength={120} placeholder="e.g. Deluxe guest room"/></label>
+                </div>
+                <AdminImageUpload key={currentProperty.id} multiple label="Choose & upload photos" onUploaded={async urls=>{
+                  const next=structuredClone(db);const prop=next.properties.find(p=>p.id===currentProperty.id);
+                  if(!prop)throw Error('Hotel not found');
+                  prop.photos.unshift(...urls.map((src,i)=>({id:crypto.randomUUID(),src,caption:(newPhotoCaption.trim()||newPhotoCategory)+(urls.length>1?' '+(i+1):''),category:newPhotoCategory})));
+                  await saveDatabase(next);setNewPhotoCaption('');notify(urls.length+' photos uploaded.');
+                }}/>
+                <small>Layout, numbering and category counts update automatically. Only upload real photos of this location.</small>
+              </div>
               <div className="mp-admin-photo-grid">
                 {currentProperty.photos.map((ph) => (
                   <div key={ph.id} className="mp-admin-photo-card">
@@ -1075,6 +1089,9 @@ export default function AdminDashboardClient() {
                     <div className="mp-admin-photo-meta">
                       <span>{ph.category}</span>
                       <strong>{ph.caption}</strong>
+                      <label><span>Edit title</span><input key={ph.caption} defaultValue={ph.caption} maxLength={120} onBlur={async e=>{const value=e.currentTarget.value.trim();if(!value||value===ph.caption)return;const next=structuredClone(db);const photo=next.properties.find(p=>p.id===currentProperty.id)?.photos.find(p=>p.id===ph.id);if(!photo)return;photo.caption=value;try{await saveDatabase(next);notify('Photo title updated.');}catch{notify('Unable to update title.');}}}/></label>
+                      <label><span>Category</span><select value={ph.category} onChange={async e=>{const next=structuredClone(db);const photo=next.properties.find(p=>p.id===currentProperty.id)?.photos.find(p=>p.id===ph.id);if(!photo)return;photo.category=e.target.value as PropertyPhoto['category'];try{await saveDatabase(next);notify('Category updated.');}catch{notify('Unable to update category.');}}}>{['Exterior','Rooms','Interiors','Bathroom','Dining'].map(cat=><option key={cat} value={cat}>{cat==='Interiors'?'Reception & interiors':cat}</option>)}</select></label>
+                      <button type="button" className="mp-btn-outline" disabled={currentProperty.photos[0]?.id===ph.id} onClick={async()=>{const next=structuredClone(db);const prop=next.properties.find(p=>p.id===currentProperty.id);if(!prop)return;const index=prop.photos.findIndex(p=>p.id===ph.id);if(index<1)return;const [photo]=prop.photos.splice(index,1);prop.photos.unshift(photo);try{await saveDatabase(next);notify('Photo moved to the front.');}catch{notify('Unable to reorder photo.');}}}>Move to front</button>
                       <AdminImageUpload label="Replace photo" onUploaded={async urls=>{const next=structuredClone(db);const photo=next.properties.find(p=>p.id===currentProperty.id)?.photos.find(p=>p.id===ph.id);if(!photo)throw Error('Photo not found');photo.src=urls[0];await saveDatabase(next);notify('Photo replaced.');}}/>
                       <button
                         type="button"
@@ -1097,7 +1114,7 @@ export default function AdminDashboardClient() {
 
               <form onSubmit={handleAddPhoto} className="mp-admin-add-card">
                 <h3>
-                  <Plus size={16} /> Add Photo to {currentProperty.shortName}
+                  <Plus size={16} /> Add Photo by URL to {currentProperty.shortName}
                 </h3>
                 <div className="mp-admin-form-grid">
                   <label>

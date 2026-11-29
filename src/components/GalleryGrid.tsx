@@ -16,7 +16,10 @@ const unverifiedSeedImages = new Set([
   '/images/editorial/about-hotel.webp',
 ]);
 const categories = ['All', 'Exterior', 'Rooms', 'Interiors', 'Bathroom', 'Dining'] as const;
-const order: Record<string, number> = { Exterior: 0, Rooms: 1, Interiors: 2, Dining: 3, Bathroom: 4 };
+const categoryLabel = (category: string) => category === 'Interiors' ? 'Reception & interiors' : category;
+function batches<T>(items: T[], size: number): T[][] {
+  return Array.from({length: Math.ceil(items.length / size)}, (_, i) => items.slice(i * size, (i+1) * size));
+}
 
 export default function GalleryGrid() {
   const { activeProperties, isHydrated, cmsLoadFailed } = useCms();
@@ -26,11 +29,13 @@ export default function GalleryGrid() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
 
-  const groups = activeProperties.filter(p => selectedProp === 'all' || selectedProp === p.id).map(prop => ({
+  const visibleProperties = activeProperties.filter(p => selectedProp === 'all' || selectedProp === p.id);
+  const archive = visibleProperties.flatMap(p => p.photos.filter(photo => !unverifiedSeedImages.has(photo.src)));
+  const groups = visibleProperties.map(prop => ({
     property: prop,
     photos: prop.photos.filter(photo => !unverifiedSeedImages.has(photo.src) && (activeCategory === 'All' || photo.category === activeCategory))
       .map(photo => ({...photo, alt: prop.shortName + ' — ' + photo.caption, propertyLabel: prop.shortName, propertyId: prop.id}))
-      .sort((a,b) => (order[a.category] ?? 9) - (order[b.category] ?? 9))
+
   }));
   const filteredItems = groups.flatMap(g => g.photos);
   const current = lightboxIndex === null ? undefined : filteredItems[lightboxIndex];
@@ -61,29 +66,36 @@ export default function GalleryGrid() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, filteredItems.length]);
 
-  if (!isHydrated) return <p role="status">Loading hotel photos…</p>;
+  if (!isHydrated) return <div className="riwaaz-archive-skeleton" role="status" aria-label="Loading hotel photos">{[1,2,3].map(n=><span key={n}/>)}</div>;
   if (cmsLoadFailed) return <p role="alert">Gallery could not load. Please refresh the page.</p>;
 
-  return <div className="hotel-gallery">
-    <div className="mp-property-tabs" aria-label="Filter by hotel">
-      <button type="button" aria-pressed={selectedProp === 'all'} className={'mp-prop-tab ' + (selectedProp === 'all' ? 'active' : '')} onClick={()=>{setSelectedProp('all');setLightboxIndex(null);}}>All Properties</button>
-      {activeProperties.map(prop => <button key={prop.id} type="button" aria-pressed={selectedProp === prop.id} className={'mp-prop-tab ' + (selectedProp === prop.id ? 'active' : '')} onClick={()=>{setSelectedProp(prop.id);setLightboxIndex(null);}}>{prop.branchArea}</button>)}
+  return <div className="hotel-gallery riwaaz-archive">
+    <div className="riwaaz-archive-toolbar">
+      <div className="riwaaz-archive-filter" aria-label="Filter by hotel">
+        <span className="riwaaz-archive-label">LOCATION</span>
+        <button type="button" aria-pressed={selectedProp === 'all'} onClick={()=>{setSelectedProp('all');setLightboxIndex(null);}}>All hotels</button>
+        {activeProperties.map(prop => <button key={prop.id} type="button" aria-pressed={selectedProp === prop.id} onClick={()=>{setSelectedProp(prop.id);setLightboxIndex(null);}}>{prop.branchArea}</button>)}
+      </div>
+      <div className="riwaaz-archive-filter" aria-label="Filter by photo category">
+        <span className="riwaaz-archive-label">VIEW ARCHIVE</span>
+        {categories.map(cat => <button type="button" key={cat} aria-pressed={activeCategory === cat} onClick={()=>{setActiveCategory(cat);setLightboxIndex(null);}}>{cat === 'All' ? 'All frames' : categoryLabel(cat)} <sup>{cat === 'All' ? archive.length : archive.filter(p=>p.category===cat).length}</sup></button>)}
+      </div>
     </div>
-    <div className="gallery-tabs" aria-label="Filter by photo category">
-      {categories.map(cat => <button type="button" key={cat} aria-pressed={activeCategory === cat} className={'gallery-tab-btn ' + (activeCategory === cat ? 'active' : '')} onClick={()=>{setActiveCategory(cat);setLightboxIndex(null);}}>{cat}</button>)}
-    </div>
-    <p className="hotel-gallery-count" role="status">{filteredItems.length} photos</p>
-    {groups.map(({property,photos}) => <section className="hotel-gallery-property" key={property.id} aria-label={property.shortName}>
-      <div className="hotel-gallery-heading"><div><span>{property.branchArea}</span><h2>{property.shortName}</h2></div><Link href={'/booking?property='+encodeURIComponent(property.id)} className="mp-btn-outline">Enquire for this hotel</Link></div>
-      {photos.length ? <div className="hotel-gallery-grid">
-        {photos.map((item,i) => <figure className="hotel-gallery-card" key={property.id+':'+item.id}>
-          <button type="button" className="hotel-gallery-image" aria-label={'View '+item.caption} onClick={e=>{previousFocus.current=e.currentTarget;setLightboxIndex(filteredItems.indexOf(item));}}>
-            <img src={item.src} alt={item.alt} loading={i<3?'eager':'lazy'} decoding="async" />
-            <span className="hotel-gallery-zoom"><Maximize2 size={16}/></span>
-          </button>
-          <figcaption><span>{item.category}</span><strong>{item.caption}</strong></figcaption>
-        </figure>)}
-      </div> : <div className="hotel-gallery-empty"><ImageIcon size={28}/><p>{activeCategory === 'All' ? 'Property photos will be added soon.' : 'No photos in this category yet.'}</p><Link href={'/booking?property='+encodeURIComponent(property.id)}>Contact the hotel for details</Link></div>}
+    <p className="riwaaz-archive-count" role="status">{filteredItems.length} {filteredItems.length===1?'frame':'frames'} · {groups.length} {groups.length===1?'hotel':'hotels'}</p>
+    {groups.map(({property,photos}, propertyIndex) => <section className="riwaaz-archive-property" key={property.id} aria-label={property.shortName}>
+      <div className="riwaaz-archive-heading"><div><span>THE COLLECTION / {String(propertyIndex+1).padStart(2,'0')}</span><h2>{property.shortName}</h2><p>{property.branchArea}</p></div><Link href={'/booking?property='+encodeURIComponent(property.id)} className="riwaaz-archive-link">Enquire for this hotel <span aria-hidden="true">↗</span></Link></div>
+      {photos.length ? <div className="riwaaz-archive-groups">
+        {batches(photos,4).map((batch,batchIndex)=><div key={batch[0].id} className={'riwaaz-archive-grid count-'+batch.length+(batchIndex%2?' mirrored':'')}>
+          {batch.map((item,i) => {const index=filteredItems.indexOf(item);return <figure className="riwaaz-archive-frame" key={property.id+':'+item.id}>
+            <button type="button" className="riwaaz-archive-image" aria-label={'View '+item.caption} onClick={e=>{previousFocus.current=e.currentTarget;setLightboxIndex(index);}}>
+              <img src={item.src} alt={item.alt} loading={batchIndex===0&&i<2?'eager':'lazy'} decoding="async" />
+              <span className="riwaaz-archive-number">{String(index+1).padStart(2,'0')} <i aria-hidden="true"/></span>
+              <span className="riwaaz-archive-expand"><Maximize2 size={18}/></span>
+              <span className="riwaaz-archive-overlay"><span>{categoryLabel(item.category)}</span><strong>{item.caption}</strong></span>
+            </button>
+          </figure>})}
+        </div>)}
+      </div> : <div className="riwaaz-archive-empty"><ImageIcon size={28}/><p>{activeCategory === 'All' ? 'Property photos will be added soon.' : 'No photos in this category yet.'}</p><Link href={'/booking?property='+encodeURIComponent(property.id)}>Contact the hotel for details</Link></div>}
     </section>)}
     {!groups.length && <p>No properties to display.</p>}
     {current && <div className="lightbox-backdrop hotel-gallery-modal" role="dialog" aria-modal="true" aria-label={current.caption} onClick={()=>setLightboxIndex(null)}>
