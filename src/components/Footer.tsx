@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUp, MapPin, Camera, Phone, Mail, Navigation, Heart } from 'lucide-react';
+import { ArrowUp, MapPin, Camera, Phone, Navigation, Shield, Mail } from 'lucide-react';
+import { useCms } from '@/context/CmsContext';
 import { hotel } from '@/data/hotel';
 
 export default function Footer() {
+  const { db, activeProperties } = useCms();
   const year = new Date().getFullYear();
-  const tel = hotel.phone.replace(/\s/g, '');
+  const tel = db.brandContent.centralSupportPhone.replace(/\s/g, '');
 
   const scrollToTop = () => {
     if (typeof window !== 'undefined') {
@@ -15,143 +17,140 @@ export default function Footer() {
   };
 
   return (
-    <footer style={{ backgroundColor: 'var(--ref-deep-navy)', color: '#fff', borderTop: '1px solid rgba(231, 214, 174, 0.2)' }}>
-      <div className="footer-grid shell" style={{ padding: '80px 0 60px' }}>
-        {/* Brand Column */}
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-            <div className="ref-monogram">
-              <span>R</span>
-            </div>
-            <div className="ref-brand-text">
-              <span className="ref-brand-title">HOTEL RIWAAZ INN</span>
-              <span className="ref-brand-sub">LUCKNOW · SITAPUR ROAD</span>
+    <footer className="ref-site-footer">
+      <div className="ref-footer-shell">
+        <div className="ref-footer-grid">
+          {/* Column 1: Brand Identity */}
+          <div className="ref-footer-brand-col">
+            <Link href="/" className="ref-footer-brand-link">
+              <div className="ref-monogram">
+                <span>R</span>
+              </div>
+              <div className="ref-brand-text">
+                <span className="ref-brand-title">{db.brandContent.brandName}</span>
+                <span className="ref-brand-sub">{db.brandContent.headerSubtitle}</span>
+              </div>
+            </Link>
+
+            <p className="ref-footer-desc">
+              One trusted Lucknow hospitality brand across two prime addresses — unified direct
+              booking, transparent tariffs, and signature Awadhi warmth at every property.
+            </p>
+
+            <div className="ref-footer-socials">
+              <a
+                href={hotel.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="ref-footer-social-btn"
+              >
+                <Camera size={16} />
+              </a>
+              <a
+                href={`tel:${tel}`}
+                aria-label="Call Central Reservations"
+                className="ref-footer-social-btn"
+              >
+                <Phone size={16} />
+              </a>
+              <a
+                href={`mailto:${activeProperties[0]?.email || 'reservations@hotelriwaazinn.com'}`}
+                aria-label="Email Support"
+                className="ref-footer-social-btn"
+              >
+                <Mail size={16} />
+              </a>
+              <Link
+                href="/properties"
+                aria-label="All Locations"
+                className="ref-footer-social-btn"
+              >
+                <Navigation size={16} />
+              </Link>
             </div>
           </div>
-          <p style={{ color: '#D5D0C7', fontSize: '14px', lineHeight: '1.7', maxWidth: '320px' }}>
-            A welcoming stay in Lucknow blending modern comfort with timeless hospitality. Your
-            comfort and peace of mind come first.
-          </p>
-          <div style={{ marginTop: '20px', display: 'flex', gap: '12px' }}>
-            <a
-              href={hotel.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '50%',
-                border: '1px solid rgba(244, 196, 94, 0.4)',
-                display: 'grid',
-                placeItems: 'center',
-                color: 'var(--ref-royal-gold)',
-              }}
-            >
-              <Camera size={16} />
-            </a>
-            <a
-              href={`tel:${tel}`}
-              aria-label="Phone"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '50%',
-                border: '1px solid rgba(244, 196, 94, 0.4)',
-                display: 'grid',
-                placeItems: 'center',
-                color: 'var(--ref-royal-gold)',
-              }}
-            >
-              <Phone size={16} />
-            </a>
-            <a
-              href={hotel.directionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Directions"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '50%',
-                border: '1px solid rgba(244, 196, 94, 0.4)',
-                display: 'grid',
-                placeItems: 'center',
-                color: 'var(--ref-royal-gold)',
-              }}
-            >
-              <Navigation size={16} />
-            </a>
+
+          {/* Column 2: Our Lucknow Hotels */}
+          <div className="ref-footer-col">
+            <h4 className="ref-footer-heading">OUR LUCKNOW HOTELS</h4>
+            <ul className="ref-footer-links">
+              {activeProperties.map((prop) => (
+                <li key={prop.id}>
+                  <Link href={`/properties/${prop.slug}`}>
+                    <MapPin size={14} className="ref-footer-link-icon" />
+                    <span>{prop.shortName}</span>
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/properties">Compare Both Hotels &rarr;</Link>
+              </li>
+              <li>
+                <Link href="/booking?mode=compare">Unified Multi-Hotel Booking</Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Quick Links */}
+          <div className="ref-footer-col">
+            <h4 className="ref-footer-heading">QUICK NAVIGATION</h4>
+            <ul className="ref-footer-links">
+              <li>
+                <Link href="/rooms">Rooms &amp; Suites</Link>
+              </li>
+              <li>
+                <Link href="/amenities">Amenities &amp; Dining</Link>
+              </li>
+              <li>
+                <Link href="/gallery">Photo Gallery</Link>
+              </li>
+              <li>
+                <Link href="/about">About Hotel Riwaaz Inn</Link>
+              </li>
+              <li>
+                <Link href="/contact">Contact &amp; Directions</Link>
+              </li>
+              <li>
+                <Link href="/faq">FAQs &amp; Stay Policies</Link>
+              </li>
+              <li>
+                <Link href="/admin">
+                  <Shield size={13} className="ref-footer-link-icon" />
+                  <span>Admin CMS Panel</span>
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Direct Reception Desks */}
+          <div className="ref-footer-col">
+            <h4 className="ref-footer-heading">24×7 FRONT DESKS</h4>
+            <div className="ref-footer-desks">
+              {activeProperties.map((prop) => (
+                <div key={prop.id} className="ref-footer-desk-card">
+                  <span className="ref-footer-desk-title">{prop.shortName}</span>
+                  <span className="ref-footer-desk-area">{prop.branchArea}</span>
+                  <a href={`tel:${prop.phone.replace(/\s/g, '')}`} className="ref-footer-desk-tel">
+                    <Phone size={12} />
+                    <span>{prop.phone}</span>
+                  </a>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Explore Links */}
-        <div>
-          <p className="eyebrow" style={{ color: 'var(--ref-royal-gold)' }}>EXPLORE</p>
-          <Link href="/about">About Us</Link>
-          <Link href="/rooms">Rooms & Suites</Link>
-          <Link href="/amenities">Amenities & Facilities</Link>
-          <Link href="/gallery">Photo Gallery</Link>
-          <Link href="/explore-lucknow">Explore Lucknow Guide</Link>
+        <div className="ref-footer-bottom">
+          <span>
+            &copy; {year} Hotel Riwaaz Inn, Lucknow &middot; Official Multi-Property Website. All
+            rights reserved.
+          </span>
+          <button type="button" onClick={scrollToTop} className="ref-footer-top-btn">
+            <ArrowUp size={14} />
+            <span>Back to Top</span>
+          </button>
         </div>
-
-        {/* Plan & Policies */}
-        <div>
-          <p className="eyebrow" style={{ color: 'var(--ref-royal-gold)' }}>PLAN YOUR STAY</p>
-          <Link href="/booking">Book Your Stay</Link>
-          <Link href="/contact">Contact & Location</Link>
-          <Link href="/faq">FAQs & Hotel Policies</Link>
-          <Link href="/privacy-policy">Privacy Policy</Link>
-          <a href={hotel.directionsUrl} target="_blank" rel="noopener noreferrer">
-            <MapPin size={14} className="inline mr-1 text-gold" /> Get Directions
-          </a>
-        </div>
-
-        {/* Contact Information */}
-        <div>
-          <p className="eyebrow" style={{ color: 'var(--ref-royal-gold)' }}>VERIFIED CONTACT</p>
-          <p style={{ color: '#D5D0C7', fontSize: '13px', lineHeight: '1.6', marginBottom: '14px' }}>
-            {hotel.address}
-          </p>
-          <p style={{ fontSize: '14px', marginBottom: '8px' }}>
-            <strong style={{ color: 'var(--ref-royal-gold)' }}>Phone: </strong>
-            <a href={`tel:${tel}`} style={{ color: '#fff' }}>{hotel.phone}</a>
-          </p>
-          <p style={{ fontSize: '14px', marginBottom: '8px' }}>
-            <strong style={{ color: 'var(--ref-royal-gold)' }}>Secondary: </strong>
-            <a href={`tel:${hotel.secondaryPhone.replace(/\s/g, '')}`} style={{ color: '#fff' }}>
-              {hotel.secondaryPhone}
-            </a>
-          </p>
-          <p style={{ fontSize: '14px' }}>
-            <strong style={{ color: 'var(--ref-royal-gold)' }}>Email: </strong>
-            <a href={`mailto:${hotel.email}`} style={{ color: '#fff' }}>{hotel.email}</a>
-          </p>
-        </div>
-      </div>
-
-      {/* Copyright Bar */}
-      <div className="copyright shell" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.1)', padding: '24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ color: '#A3A3A3', fontSize: '12px' }}>
-          © {year} Hotel Riwaaz Inn, Lucknow. All rights reserved.
-        </span>
-        <button
-          onClick={scrollToTop}
-          aria-label="Back to top"
-          style={{
-            background: 'none',
-            border: 'none',
-            color: 'var(--ref-royal-gold)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontSize: '12px',
-            cursor: 'pointer',
-            fontWeight: 600,
-          }}
-        >
-          <ArrowUp size={15} /> Back to top
-        </button>
       </div>
     </footer>
   );

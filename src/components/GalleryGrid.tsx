@@ -1,24 +1,35 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { propertyGallery } from '@/data/gallery';
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { useCms } from '@/context/CmsContext';
 
 export default function GalleryGrid() {
+  const { activeProperties } = useCms();
+  const [selectedProp, setSelectedProp] = useState<'all' | string>('all');
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const categories = ['All', 'Rooms', 'Exterior', 'Interiors', 'Bathroom'];
+  const allPhotos = activeProperties.flatMap((prop) =>
+    selectedProp === 'all' || selectedProp === prop.id
+      ? prop.photos.map((ph) => ({
+          ...ph,
+          alt: `${prop.shortName} — ${ph.caption}`,
+          propertyLabel: prop.shortName,
+        }))
+      : []
+  );
+
+  const categories = ['All', 'Exterior', 'Rooms', 'Interiors', 'Bathroom'];
 
   const filteredItems =
     activeCategory === 'All'
-      ? propertyGallery
-      : propertyGallery.filter((item) => item.category === activeCategory);
+      ? allPhotos
+      : allPhotos.filter((item) => item.category === activeCategory);
 
-  // Keyboard navigation for lightbox
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (lightboxIndex === null) return;
+      if (lightboxIndex === null || filteredItems.length === 0) return;
       if (e.key === 'Escape') setLightboxIndex(null);
       if (e.key === 'ArrowRight') {
         setLightboxIndex((prev) =>
@@ -33,13 +44,39 @@ export default function GalleryGrid() {
         );
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [lightboxIndex, filteredItems.length]);
 
   return (
     <div>
+      {/* Property Switcher */}
+      <div className="mp-property-tabs" style={{ marginBottom: '18px' }}>
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedProp('all');
+            setLightboxIndex(null);
+          }}
+          className={`mp-prop-tab ${selectedProp === 'all' ? 'active' : ''}`}
+        >
+          All Properties
+        </button>
+        {activeProperties.map((prop) => (
+          <button
+            key={prop.id}
+            type="button"
+            onClick={() => {
+              setSelectedProp(prop.id);
+              setLightboxIndex(null);
+            }}
+            className={`mp-prop-tab ${selectedProp === prop.id ? 'active' : ''}`}
+          >
+            {prop.shortName}
+          </button>
+        ))}
+      </div>
+
       {/* Category Filter Pills */}
       <div className="gallery-tabs">
         {categories.map((cat) => (
@@ -49,9 +86,7 @@ export default function GalleryGrid() {
               setActiveCategory(cat);
               setLightboxIndex(null);
             }}
-            className={`gallery-tab-btn ${
-              activeCategory === cat ? 'active' : ''
-            }`}
+            className={`gallery-tab-btn ${activeCategory === cat ? 'active' : ''}`}
           >
             {cat}
           </button>
@@ -65,7 +100,7 @@ export default function GalleryGrid() {
           const isTall = activeCategory === 'All' && index === 3;
           return (
             <figure
-              key={item.src}
+              key={item.id}
               className={`property-photo ${isWide ? 'wide' : ''} ${
                 isTall ? 'tall' : ''
               } cursor-pointer group`}
@@ -81,7 +116,9 @@ export default function GalleryGrid() {
                   <Maximize2 size={18} />
                 </span>
                 <figcaption>
-                  <span>{item.category}</span>
+                  <span>
+                    {item.propertyLabel} &bull; {item.category}
+                  </span>
                   {item.caption}
                 </figcaption>
               </div>
@@ -98,10 +135,7 @@ export default function GalleryGrid() {
           role="dialog"
           aria-modal="true"
         >
-          <div
-            className="lightbox-content"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
             <button
               className="lightbox-close"
               onClick={() => setLightboxIndex(null)}
@@ -114,8 +148,7 @@ export default function GalleryGrid() {
               className="lightbox-nav prev"
               onClick={() =>
                 setLightboxIndex(
-                  (lightboxIndex - 1 + filteredItems.length) %
-                    filteredItems.length
+                  (lightboxIndex - 1 + filteredItems.length) % filteredItems.length
                 )
               }
               aria-label="Previous image"
@@ -131,11 +164,10 @@ export default function GalleryGrid() {
               />
               <div className="lightbox-caption">
                 <p className="eyebrow">
-                  {filteredItems[lightboxIndex].category} · Photo{' '}
-                  {lightboxIndex + 1} of {filteredItems.length}
+                  {filteredItems[lightboxIndex].propertyLabel} &middot;{' '}
+                  {filteredItems[lightboxIndex].category}
                 </p>
                 <h3>{filteredItems[lightboxIndex].caption}</h3>
-                <p>{filteredItems[lightboxIndex].alt}</p>
               </div>
             </div>
 
