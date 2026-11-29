@@ -1,73 +1,7 @@
 /* ==========================================================================
-   HOTEL RIWAAZ INN — LUXURY MOTION DESIGN SYSTEM
-   High-performance GPU-accelerated keyframes & micro-interactions
+   HOTEL RIWAAZ INN — LUXURY MOTION & INTERACTION SYSTEM
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   1. Keyframe Animations
-   -------------------------------------------------------------------------- */
-
-/* Cinematic Slow Ken-Burns Reception Drift */
-@keyframes kenBurnsReception {
-  0% {
-    background-size: 104% auto;
-    background-position: 50% 50%;
-  }
-  50% {
-    background-size: 108% auto;
-    background-position: 52% 48%;
-  }
-  100% {
-    background-size: 104% auto;
-    background-position: 50% 50%;
-  }
-}
-
-/* Hero Elements Staggered Entrance */
-@keyframes heroFadeInUp {
-  0% {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Subtle Shimmer Sweep across Gold Buttons */
-@keyframes goldShimmer {
-  0% {
-    transform: translateX(-120%) rotate(25deg);
-  }
-  20%, 100% {
-    transform: translateX(250%) rotate(25deg);
-  }
-}
-
-/* Soft Radiant Lotus Breathing Glow */
-@keyframes lotusGlow {
-  0%, 100% {
-    filter: drop-shadow(0 0 2px rgba(244, 196, 94, 0.3));
-    transform: scale(1);
-  }
-  50% {
-    filter: drop-shadow(0 0 10px rgba(244, 196, 94, 0.7));
-    transform: scale(1.04);
-  }
-}
-
-/* Gentle Vertical Float */
-@keyframes floatGentle {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-/* Pulse Ring on Verified & Live Badges */
 @keyframes pulseRing {
   0% {
     box-shadow: 0 0 0 0 rgba(244, 196, 94, 0.6);
@@ -80,132 +14,37 @@
   }
 }
 
-/* Lotus Line Accent Reveal */
-@keyframes lotusLineExpand {
-  0% {
-    width: 0;
-    opacity: 0;
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
   }
-  100% {
-    width: 42px;
-    opacity: 0.8;
+  50% {
+    transform: translateY(-5px);
   }
-}
-
-/* --------------------------------------------------------------------------
-   2. Element Motion Enhancements
-   -------------------------------------------------------------------------- */
-
-/* Hero Reception Photo Cinematic Motion */
-.ref-hero {
-  animation: kenBurnsReception 28s ease-in-out infinite alternate;
-  will-change: background-size, background-position;
-}
-
-/* Hero Elements Staggered Reveal */
-.ref-hero-lotus {
-  animation: heroFadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both;
-}
-
-.ref-hero-welcome {
-  animation: heroFadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
-}
-
-.ref-hero-title {
-  animation: heroFadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
-}
-
-.ref-hero-subtitle {
-  animation: heroFadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
-}
-
-.ref-hero-desc {
-  animation: heroFadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-}
-
-.ref-hero-actions {
-  animation: heroFadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
-}
-
-.ref-booking-panel {
-  animation: heroFadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-/* Lotus SVG breathing glow */
-.ref-lotus-svg {
-  animation: lotusGlow 4s ease-in-out infinite;
-  transform-origin: center;
-}
-
-/* Lotus lines smooth expansion */
-.ref-lotus-line {
-  animation: lotusLineExpand 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transform-origin: center;
-}
-
-/* Gold Button Shimmer Overlay */
-.ref-hero-btn-primary,
-.ref-book-btn,
-.ref-check-btn {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.ref-hero-btn-primary::after,
-.ref-book-btn::after,
-.ref-check-btn::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -20%;
-  width: 40%;
-  height: 200%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.45) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation: goldShimmer 5.5s infinite ease-in-out;
-  pointer-events: none;
-  z-index: 1;
 }
 
 /* Button Hover Physics */
 .ref-hero-btn-primary:hover,
 .ref-hero-btn-secondary:hover,
 .ref-book-btn:hover,
-.ref-check-btn:hover {
-  transform: translateY(-2px);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+.ref-avail-btn:hover {
+  transform: translateY(-1.5px);
 }
 
 .ref-hero-btn-primary:active,
 .ref-hero-btn-secondary:active,
 .ref-book-btn:active,
-.ref-check-btn:active {
-  transform: translateY(1px);
-  transition: transform 0.1s ease;
+.ref-avail-btn:active {
+  transform: translateY(0.5px);
 }
 
 /* Amenity Item Interactive Hover */
 .ref-amenity-col {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .ref-amenity-col:hover {
-  transform: translateY(-4px);
-}
-
-.ref-amenity-col:hover .ref-amenity-icon {
-  transform: scale(1.12);
-  filter: drop-shadow(0 4px 10px rgba(189, 134, 29, 0.45));
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
-}
-
-.ref-amenity-icon {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+  transform: translateY(-2px);
 }
 
 /* Reference Cards Hover Dynamics */
@@ -310,7 +149,7 @@
 @media (max-width: 768px) {
   .ref-floating-concierge {
     right: 18px;
-    bottom: 84px; /* Above the mobile bar */
+    bottom: 84px;
   }
 }
 
@@ -344,13 +183,10 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #22c55e; /* Green active online dot */
+  background-color: #22c55e;
   animation: pulseRing 2.5s infinite;
 }
 
-/* --------------------------------------------------------------------------
-   3. Reduced Motion Support for Accessibility
-   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -359,8 +195,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .ref-hero {
-    animation: none !important;
   }
 }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import PageHero from '@/components/PageHero';
 import CTA from '@/components/CTA';
+import MultiPropertyAmenitiesSection from '@/components/MultiPropertyAmenitiesSection';
 import { hotel } from '@/data/hotel';
 import {
   AirVent,
@@ -117,10 +118,12 @@ export default function AmenitiesPage() {
     <>
       <PageHero
         eyebrow="FACILITIES & SERVICES"
-        title="Comfort Engineered for Your Peace of Mind"
-        copy="Every facility at Hotel Riwaaz Inn has been physically inspected and verified on-site. Clean rooms, functioning air conditioning, 24/7 power backup, and honest Awadhi hospitality."
+        title="Comfort Engineered Across Every Lucknow Location"
+        copy="Compare property-specific amenities across Hotel Riwaaz Inn — Location 01 and Location 02, backed by our common brand standard of clean AC rooms, 24×7 power backup, and warm Awadhi hospitality."
         breadcrumbs={[{ label: 'Amenities & Facilities' }]}
       />
+
+      <MultiPropertyAmenitiesSection />
 
       {/* Categorized Facilities Showcase */}
       <section className="section" style={{ backgroundColor: 'var(--ref-warm-ivory)' }}>

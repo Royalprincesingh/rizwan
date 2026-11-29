@@ -37,31 +37,7 @@ export default function GsapAnimations() {
       }
 
       // ----------------------------------------------------------------------
-      // 2. Amenities Highlight Strip Stagger
-      // ----------------------------------------------------------------------
-      const amenityCols = gsap.utils.toArray<HTMLElement>('.ref-amenity-col');
-      if (amenityCols.length > 0) {
-        gsap.fromTo(
-          amenityCols,
-          { y: 25, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.5,
-            stagger: 0.08,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '.ref-amenities-strip',
-              start: 'top 92%',
-              toggleActions: 'play none none none',
-            },
-          }
-        );
-      }
-
-      // ----------------------------------------------------------------------
-      // 3. Three Editorial Introduction Cards Stagger
+      // 2. Three Editorial Introduction Cards Stagger
       // ----------------------------------------------------------------------
       const refCards = gsap.utils.toArray<HTMLElement>('.ref-card');
       if (refCards.length > 0) {
