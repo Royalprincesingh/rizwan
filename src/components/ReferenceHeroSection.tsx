@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { MapPin, ArrowUpRight } from 'lucide-react';
 import { useCms } from '@/context/CmsContext';
@@ -273,13 +274,14 @@ function LucknowHeritageSkylineGroup() {
 }
 
 export default function ReferenceHeroSection() {
-  const { activeProperties } = useCms();
+  const { activeProperties, db } = useCms();
   const [hoveredPropId, setHoveredPropId] = useState<string | null>(null);
 
   const previewProperty = activeProperties.find((p) => p.id === hoveredPropId) || null;
-  const heroBgUrl = previewProperty
-    ? previewProperty.heroImage
-    : '/images/hero/riwaaz-luxury-room-hero.png';
+  const desktop = db.brandContent.homepageBannerDesktop || '/images/hero/riwaaz-luxury-room-hero.png';
+  const mobile = db.brandContent.homepageBannerMobile || desktop;
+  const heroBgUrl = previewProperty ? previewProperty.heroImage : desktop;
+  const mobileBgUrl = previewProperty ? previewProperty.heroImage : mobile;
 
   return (
     <section className="ref-hero" aria-label="Welcome to Hotel Riwaaz Inn">
@@ -287,9 +289,10 @@ export default function ReferenceHeroSection() {
       <div
         className="ref-hero-photo"
         style={{
-          backgroundImage: `url('${heroBgUrl}')`,
+          '--riwaaz-hero-desktop': 'url('+JSON.stringify(heroBgUrl)+')',
+          '--riwaaz-hero-mobile': 'url('+JSON.stringify(mobileBgUrl)+')',
           transition: 'background-image 0.35s ease',
-        }}
+        } as CSSProperties}
         aria-hidden="true"
       >
         {/* Mobile Bottom Curved Golden Divider */}

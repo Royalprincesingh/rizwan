@@ -129,6 +129,8 @@ export interface WebsiteBrandContent {
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
+  homepageBannerDesktop?: string;
+  homepageBannerMobile?: string;
   bookingTitle: string;
   conceptBannerNote: string;
   commonEmail: string;
@@ -150,6 +152,8 @@ export const initialCmsDatabase: CmsDatabase = {
     heroEyebrow: 'Experience the',
     heroTitle: 'Riwaaz of Lucknow',
     heroSubtitle: 'Stay in Comfort & Elegance',
+    homepageBannerDesktop: '/images/hero/riwaaz-luxury-room-hero.png',
+    homepageBannerMobile: '',
     bookingTitle: 'Find Your Perfect Stay',
     conceptBannerNote:
       'Unified Hotel Riwaaz Inn brand & reservation engine — each Lucknow branch maintains independent rooms, live tariffs, availability, maps, and contact desk.',

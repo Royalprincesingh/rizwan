@@ -495,7 +495,28 @@ export default function AdminDashboardClient() {
             </div>
           )}
 
-          {activeTab==='media' && <WebsiteMediaManager/>}
+          {activeTab==='media' && <>
+            <div className="mp-admin-panel-card">
+              <h2>Homepage Banner Management</h2>
+              <p>Upload the exact photo used in the homepage hero. Desktop and mobile can have separate images. Mobile uses desktop when no separate mobile banner is set.</p>
+              <div className="admin-banner-grid">
+                {(['homepageBannerDesktop','homepageBannerMobile'] as const).map(field=>{
+                  const mobile=field==='homepageBannerMobile';
+                  const src=db.brandContent[field]||db.brandContent.homepageBannerDesktop||'/images/hero/riwaaz-luxury-room-hero.png';
+                  return <div className="admin-banner-slot" key={field}>
+                    <h3>{mobile?'Mobile banner':'Desktop banner'}</h3>
+                    <img src={src} alt={mobile?'Mobile banner preview':'Desktop banner preview'} className={mobile?'admin-banner-mobile':'admin-banner-desktop'}/>
+                    <p>{mobile?'Recommended: portrait 1080 × 1350':'Recommended: landscape 1920 × 1080'}</p>
+                    <AdminImageUpload label={mobile?'Upload mobile banner':'Upload desktop banner'} onUploaded={async urls=>{
+                      const next=structuredClone(db);next.brandContent[field]=urls[0];await saveDatabase(next);notify('Homepage banner updated.');
+                    }}/>
+                    {mobile&&db.brandContent.homepageBannerMobile&&<button type="button" className="mp-btn-outline" onClick={async()=>{const next=structuredClone(db);next.brandContent.homepageBannerMobile='';try{await saveDatabase(next);notify('Mobile now uses desktop banner.');}catch{notify('Unable to save banner.');}}}>Use desktop banner</button>}
+                  </div>;
+                })}
+              </div>
+            </div>
+            <WebsiteMediaManager/>
+          </>}
           {/* 1. PROPERTY MANAGEMENT (+ ADD 3RD HOTEL WITHOUT REBUILDING) */}
           {activeTab === 'properties' && (
             <div className="mp-admin-panel-card">
@@ -1077,7 +1098,7 @@ export default function AdminDashboardClient() {
                 <AdminImageUpload key={currentProperty.id} multiple label="Choose & upload photos" onUploaded={async urls=>{
                   const next=structuredClone(db);const prop=next.properties.find(p=>p.id===currentProperty.id);
                   if(!prop)throw Error('Hotel not found');
-                  prop.photos.unshift(...urls.map((src,i)=>({id:crypto.randomUUID(),src,caption:(newPhotoCaption.trim()||newPhotoCategory)+(urls.length>1?' '+(i+1):''),category:newPhotoCategory})));
+                  prop.photos.unshift(...urls.map((src,i)=>({id:'ph-'+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,10),src,caption:(newPhotoCaption.trim()||newPhotoCategory)+(urls.length>1?' '+(i+1):''),category:newPhotoCategory})));
                   await saveDatabase(next);setNewPhotoCaption('');notify(urls.length+' photos uploaded.');
                 }}/>
                 <small>Layout, numbering and category counts update automatically. Only upload real photos of this location.</small>

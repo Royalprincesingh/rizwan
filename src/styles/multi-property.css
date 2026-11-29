@@ -6067,3 +6067,17 @@ footer.ref-site-footer {
 
 /* Keep mirrored editorial blocks inside the two-column mobile grid. */
 @media(max-width:650px){.riwaaz-archive-grid.count-4.mirrored .riwaaz-archive-frame:nth-child(n){grid-column:auto;grid-row:auto}.riwaaz-archive-grid.count-4.mirrored .riwaaz-archive-frame:first-child,.riwaaz-archive-grid.count-4.mirrored .riwaaz-archive-frame:last-child{grid-column:span 2}}
+
+/* Independent CMS desktop and mobile homepage banners. */
+.ref-hero-photo{background-image:var(--riwaaz-hero-desktop,url('/images/hero/riwaaz-luxury-room-hero.png'))}
+@media(max-width:767px){.ref-hero-photo{background-image:var(--riwaaz-hero-mobile,var(--riwaaz-hero-desktop,url('/images/hero/riwaaz-luxury-room-hero.png')))}}
+.admin-upload-control{display:grid;gap:7px;justify-items:start;min-width:0}
+.admin-upload-control small{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.admin-upload-control p{margin:0;font-size:13px;line-height:1.4}
+.admin-upload-error{color:#b42318}.admin-upload-success{color:#167342;display:flex;align-items:center;gap:5px}
+.admin-banner-grid,.admin-media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:16px}
+.admin-banner-slot,.admin-media-card{display:grid;gap:10px;align-content:start;min-width:0;padding:14px;border:1px solid #ded6ca;border-radius:12px;background:#fff}
+.admin-banner-slot img,.admin-media-card img{width:100%;height:160px;object-fit:contain;background:#eeeae4;border-radius:8px}
+.admin-banner-slot img.admin-banner-mobile{height:220px}
+.admin-banner-slot h3,.admin-banner-slot p{margin:0}
+.admin-media-card small,.admin-media-card strong{overflow-wrap:anywhere}

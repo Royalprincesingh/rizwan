@@ -26,3 +26,7 @@ Admin > Property Management: upload hotel cover/hero photo and change WhatsApp n
 Public booking is WhatsApp enquiry only, no payment or confirmed booking. Customer must press Send. Run `npm run test:whatsapp` and `npm run build`, then test both locations, admin login, uploads, image replacement and restart persistence before production rollout.
 
 Local setup: copy `.env.example` to `.env.local` and set your own unique admin password (16+ characters). Restart Next.js after editing environment variables. `npm run test:runtime` is intended for an isolated local test server with disposable media storage and `RIWAAZ_ADMIN_PASSWORD` exported in the shell; it uploads a test image.
+
+### Banner and upload troubleshooting
+
+Use Admin > Website Media Library > Homepage Banner Management for the actual homepage desktop and mobile images. Property Management changes the individual hotel hero, not the main homepage banner. Mobile falls back to the desktop image. The uploader resizes large compatible photos (up to 40 MB source) to under 8 MB before sending. HEIC conversion requires browser decoding support; otherwise export to JPEG. Check the on-screen error if upload fails. Ensure the Node process can write both the media directory and CMS file, and proxy upload limit is at least 9 MB. The runtime test now temporarily replaces and restores a bundled hero asset; run only against a disposable local test server.
