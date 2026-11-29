@@ -7,7 +7,7 @@ import { ShieldCheck, Camera, Sparkles, Phone, BedDouble } from 'lucide-react';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Real Hotel Photos & Visual Tour | Hotel Riwaaz Inn, Lucknow',
+  title: 'Hotel Photos & Visual Tour | Hotel Riwaaz Inn, Lucknow',
   description:
     'Browse exterior, room, reception, bathroom and dining photos across Hotel Riwaaz Inn locations in Lucknow.',
 };
@@ -18,8 +18,8 @@ export default function GalleryPage() {
   return (
     <>
       <PageHero
-        eyebrow="VERIFIED PHOTOGRAPHY & VISUAL TOUR"
-        title="The Authentic Riwaaz Experience"
+        eyebrow="HOTEL PHOTOGRAPHY & VISUAL TOUR"
+        title="Explore Our Hotel Photos"
         copy="Explore photos by hotel location, including reception, guest rooms and bathrooms."
         breadcrumbs={[{ label: 'Property Gallery' }]}
       />
@@ -117,7 +117,7 @@ export default function GalleryPage() {
                 Reserve Your Stay in Lucknow Today
               </h3>
               <p style={{ color: '#d5d0c7', fontSize: '14px', margin: 0, maxWidth: '560px' }}>
-                What you see in our gallery is exactly what you get upon arrival. Connect with our reception team for confirmed availability.
+                Browse property photographs and contact the selected hotel reception for current room details and availability.
               </p>
             </div>
 

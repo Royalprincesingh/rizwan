@@ -1065,7 +1065,7 @@ export default function AdminDashboardClient() {
           {activeTab === 'gallery' && currentProperty && (
             <div className="mp-admin-panel-card">
               <h2>7. Photos &amp; Gallery &mdash; {currentProperty.shortName}</h2>
-              <p>Manage separate authentic photographs for {currentProperty.shortName}.</p>
+              <p>Manage photographs for {currentProperty.shortName}. Upload actual property photos with the correct category. Existing concept and editorial placeholders are hidden on the public Gallery page; upload or replace them with genuine property photos here.</p>
 
               <div className="mp-admin-add-card"><h3>Upload multiple gallery photos</h3><p>Select the category and optional caption below before uploading.</p><AdminImageUpload key={currentProperty.id} multiple label="Upload gallery photos" onUploaded={async urls=>{const next=structuredClone(db);const prop=next.properties.find(p=>p.id===currentProperty.id);if(!prop)throw Error('Hotel not found');prop.photos.unshift(...urls.map((src,i)=>({id:crypto.randomUUID(),src,caption:newPhotoCaption.trim()||prop.shortName+' Gallery '+(i+1),category:newPhotoCategory})));await saveDatabase(next);notify(urls.length+' photos uploaded.');}}/></div>
               <div className="mp-admin-photo-grid">
