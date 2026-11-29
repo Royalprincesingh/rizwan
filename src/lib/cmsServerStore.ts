@@ -13,7 +13,7 @@ export function normalizeCmsDb(raw: Partial<CmsDatabase> | null | undefined): Cm
       ...initialCmsDatabase.brandContent,
       ...(raw.brandContent || {}),
     },
-    properties: Array.isArray(raw.properties) && raw.properties.length > 0
+    properties: Array.isArray(raw.properties)
       ? raw.properties
       : structuredClone(initialCmsDatabase.properties),
     offers: Array.isArray(raw.offers)
@@ -35,8 +35,9 @@ export function readCmsStore(): CmsDatabase {
       const parsed = JSON.parse(raw) as Partial<CmsDatabase>;
       return normalizeCmsDb(parsed);
     }
-  } catch {
-    // Fall back to initialCmsDatabase
+  } catch (err) {
+    console.error('Unable to read existing CMS store:', err);
+    throw err;
   }
   return structuredClone(initialCmsDatabase);
 }

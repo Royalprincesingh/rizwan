@@ -4,9 +4,11 @@ import {isAdmin,sameOrigin} from '@/lib/adminSession';
 import {CmsDatabase,initialCmsDatabase} from '@/data/multiPropertyData';
 export const dynamic='force-dynamic';
 export async function GET(){
+ try {
  const db=readCmsStore();
  const data=await isAdmin()?db:{brandContent:db.brandContent,properties:db.properties.filter(p=>p.active),offers:db.offers.filter(o=>o.active),bookings:[],customers:[]};
  return NextResponse.json(data,{headers:{'Cache-Control':'private, no-store'}});
+ } catch { return NextResponse.json({error:'CMS data could not be read'},{status:500}); }
 }
 export async function PUT(request:Request){
  if(!await isAdmin()||!sameOrigin(request))return NextResponse.json({error:'Unauthorized'},{status:403});

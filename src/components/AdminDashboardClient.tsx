@@ -21,7 +21,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { useCms } from '@/context/CmsContext';
-import { normalizeWhatsApp } from '@/lib/whatsappBooking.mjs';
+import { normalizeWhatsApp, indiaToday } from '@/lib/whatsappBooking.mjs';
 import AdminImageUpload from './AdminImageUpload';
 import WebsiteMediaManager from './WebsiteMediaManager';
 import {
@@ -59,7 +59,7 @@ const navItems: { id: AdminTab; label: string; Icon: React.ElementType }[] = [
 ];
 
 export default function AdminDashboardClient() {
-  const { db, saveDatabase, resetDatabase, isHydrated, cmsLoadFailed } = useCms();
+  const { db, saveDatabase, resetDatabase, isHydrated, cmsLoadFailed, cmsSaveError } = useCms();
   const [activeTab, setActiveTab] = useState<AdminTab>('properties');
   const [selectedPropId, setSelectedPropId] = useState<string>(
     db.properties[0]?.id || 'prop-01'
@@ -99,7 +99,7 @@ export default function AdminDashboardClient() {
 
   // Next 14 days for Availability Calendar
   const calendarDays = useMemo(() => {
-    const start = new Date('2026-11-28T00:00:00Z');
+    const start = new Date(indiaToday() + 'T00:00:00Z');
     return Array.from({ length: 14 }).map((_, idx) => {
       const d = new Date(start);
       d.setUTCDate(start.getUTCDate() + idx);
@@ -439,8 +439,7 @@ export default function AdminDashboardClient() {
               type="button"
               onClick={async () => {
                 if(!window.confirm('Reset all CMS data to defaults?'))return;
-                await resetDatabase();
-                notify('Demo data restored to clean initial state.');
+                try { await resetDatabase(); notify('Demo data restored to clean initial state.'); } catch { notify('Reset failed. No success was recorded.'); }
               }}
               className="mp-btn-outline light"
             >
@@ -451,6 +450,7 @@ export default function AdminDashboardClient() {
         </div>
       </div>
 
+      {cmsSaveError && <div role="alert" style={{padding:'14px 20px',color:'#991b1b',background:'#fee2e2'}}>Unable to save: {cmsSaveError}. Check your admin session and server storage, then retry.</div>}
       {toast && (
         <div className="mp-admin-toast" role="status">
           <Check size={16} />

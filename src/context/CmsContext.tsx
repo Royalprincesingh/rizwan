@@ -13,6 +13,7 @@ interface CmsContextValue {
   activeProperties: HotelProperty[];
   isHydrated: boolean;
   cmsLoadFailed: boolean;
+  cmsSaveError: string;
   saveDatabase: (nextDb: CmsDatabase) => Promise<void>;
   createBooking: (
     bookingInput: Omit<BookingRecord, 'id' | 'referenceCode' | 'createdAt'>
@@ -25,6 +26,7 @@ const CmsContext = createContext<CmsContextValue>({
   activeProperties: initialCmsDatabase.properties.filter((p) => p.active),
   isHydrated: false,
   cmsLoadFailed: false,
+  cmsSaveError: '',
   saveDatabase: async () => {},
   createBooking: async () => {
     throw new Error('CmsProvider not mounted');
@@ -36,6 +38,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [db, setDb] = useState<CmsDatabase>(initialCmsDatabase);
   const [isHydrated, setIsHydrated] = useState(false);
   const [cmsLoadFailed, setCmsLoadFailed] = useState(false);
+  const [cmsSaveError, setCmsSaveError] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -68,6 +71,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const saveDatabase = useCallback(async (nextDb: CmsDatabase) => {
+    setCmsSaveError('');
     setDb(nextDb);
     try {
       const res = await fetch('/api/cms', {
@@ -75,11 +79,15 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nextDb),
       });
-      if (!res.ok) throw new Error('CMS save failed');
+      if (!res.ok) {
+        const result = await res.json().catch(() => ({}));
+        throw new Error(result.error || 'CMS save failed (HTTP ' + res.status + ')');
+      }
       const saved = (await res.json()) as CmsDatabase;
       setDb(saved);
     } catch (err) {
       console.error('Failed to persist CMS changes:', err);
+      setCmsSaveError(err instanceof Error ? err.message : 'Unable to save CMS changes');
       const latest = await fetch('/api/cms',{cache:'no-store'}).catch(()=>null);
       if(latest?.ok) setDb(await latest.json());
       throw err;
@@ -106,10 +114,14 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   );
 
   const resetDatabase = useCallback(async () => {
-    const res = await fetch('/api/cms', { method: 'DELETE' });
-    if (res.ok) {
-      const fresh = (await res.json()) as CmsDatabase;
-      setDb(fresh);
+    setCmsSaveError('');
+    try {
+      const res = await fetch('/api/cms', { method: 'DELETE' });
+      if (!res.ok) throw new Error('CMS reset failed (HTTP ' + res.status + ')');
+      setDb(await res.json() as CmsDatabase);
+    } catch (err) {
+      setCmsSaveError(err instanceof Error ? err.message : 'Unable to reset CMS');
+      throw err;
     }
   }, []);
 
@@ -122,6 +134,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         activeProperties,
         isHydrated,
         cmsLoadFailed,
+        cmsSaveError,
         saveDatabase,
         createBooking,
         resetDatabase,
