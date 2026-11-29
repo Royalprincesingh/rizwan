@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return <section className="riwaaz-gallery-page">
     <div className="riwaaz-gallery-shell">
-      <nav className="riwaaz-gallery-crumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span>Gallery</span></nav>
       <header className="riwaaz-gallery-intro">
         <div><p className="riwaaz-gallery-kicker"><span/> THE RIWAAZ COLLECTION</p><h1>Every stay.<br/><em>A closer look.</em></h1></div>
         <div className="riwaaz-gallery-intro-copy"><p>Explore the spaces, details and atmosphere of our Lucknow hotels. Select a location to discover its photo archive.</p><Link href="/booking" className="riwaaz-archive-link">Plan your stay <span aria-hidden="true">↗</span></Link></div>
