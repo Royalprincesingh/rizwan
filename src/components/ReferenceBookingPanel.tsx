@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, Plus, Minus, Check } from 'lucide-react';
 import { useCms } from '@/context/CmsContext';
+import { indiaToday, addDays } from '@/lib/whatsappBooking.mjs';
 
 function LocationPinSvg() {
   return (
@@ -95,9 +96,9 @@ export default function ReferenceBookingPanel() {
   const router = useRouter();
   const { activeProperties } = useCms();
 
-  const [minDate, setMinDate] = useState('2026-11-27');
-  const [checkin, setCheckin] = useState('2026-11-27');
-  const [checkout, setCheckout] = useState('2026-11-28');
+  const [minDate, setMinDate] = useState('');
+  const [checkin, setCheckin] = useState('');
+  const [checkout, setCheckout] = useState('');
 
   const [guestPopoverOpen, setGuestPopoverOpen] = useState(false);
   const [adults, setAdults] = useState(2);
@@ -111,7 +112,10 @@ export default function ReferenceBookingPanel() {
   const locationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMinDate('2026-11-27');
+    const current = indiaToday();
+    setMinDate(current);
+    setCheckin(current);
+    setCheckout(addDays(current,1));
     const handleClickOutside = (e: MouseEvent) => {
       if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
         setGuestPopoverOpen(false);
@@ -193,7 +197,7 @@ export default function ReferenceBookingPanel() {
                     <LocationPinSvg />
                     <div className="mp-select-item-copy">
                       <strong>Hotel Riwaaz Inn, Lucknow</strong>
-                      <small>All Locations · Compare Live Rooms &amp; Rates</small>
+                      <small>All Locations · Choose Your Hotel</small>
                     </div>
                     {selectedPropertyId === 'all' && <Check size={14} className="ml-auto text-gold" />}
                   </button>
@@ -398,7 +402,7 @@ export default function ReferenceBookingPanel() {
               )}
             </div>
 
-            {/* 5. CHECK AVAILABILITY BUTTON */}
+            {/* 5. BOOK VIA WHATSAPP BUTTON */}
             <div className="ref-action-col">
               <button type="submit" className="ref-avail-btn">
                 <SearchLensSvg />

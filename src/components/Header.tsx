@@ -187,7 +187,7 @@ export default function Header() {
                     className="mp-dropdown-compare-cta"
                   >
                     <Building2 size={14} />
-                    <span>Compare Both Hotels &amp; Live Rates</span>
+                    <span>Compare Both Hotels &amp; Enquire</span>
                   </Link>
                 </div>
               </div>

@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://hotelriwaazinn.example'),
   title: 'Hotel Riwaaz Inn, Lucknow | Two Locations · One Exceptional Experience',
   description:
-    'Hotel Riwaaz Inn, Lucknow — One brand, two premier Lucknow locations, and one unified direct booking system. Explore Location 01 & Location 02 with live tariffs and instant room availability.',
+    'Hotel Riwaaz Inn, Lucknow — One brand, two premier Lucknow locations, and one unified direct booking system. Explore Location 01 & Location 02 with indicative tariffs and direct WhatsApp booking enquiries.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Hotel Riwaaz Inn, Lucknow | Two Locations. One Exceptional Experience.',
     description:
-      'Choose your perfect stay across Hotel Riwaaz Inn locations in Lucknow with our unified direct booking engine.',
+      'Choose your perfect stay across Hotel Riwaaz Inn locations in Lucknow with our direct WhatsApp booking enquiry form.',
     images: ['/images/properties/property-01-hero.jpg'],
   },
 };

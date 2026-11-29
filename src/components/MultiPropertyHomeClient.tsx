@@ -223,7 +223,6 @@ export default function MultiPropertyHomeClient() {
                   ...prop.photos.map((p) => p.src).filter((src) => src !== prop.heroImage),
                 ].slice(0, 4);
                 const displayImg = selectedCardImg[prop.id] || prop.heroImage;
-                const openRoomsCount = prop.rooms.reduce((sum, r) => sum + r.availableCount, 0);
                 const cleanPhone = prop.phone.replace(/\s/g, '');
                 const waLink = `https://wa.me/${prop.whatsapp}?text=${encodeURIComponent(
                   `Hello ${prop.shortName}, I would like to check room availability.`
@@ -239,7 +238,7 @@ export default function MultiPropertyHomeClient() {
                         <span className="lh-badge-code">{prop.code}</span>
                         <span className="lh-badge-live">
                           <span className="lh-live-dot" />
-                          {openRoomsCount} Rooms Open
+                          Enquire for Availability
                         </span>
                       </div>
 
@@ -332,7 +331,7 @@ export default function MultiPropertyHomeClient() {
                     <h4>Side-by-Side Lucknow Branch Comparison</h4>
                   </div>
                   <Link href="/booking?mode=compare" className="lh-btn-gold">
-                    <span>Compare Live Room Rates</span>
+                    <span>Compare Room Categories</span>
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -444,7 +443,7 @@ export default function MultiPropertyHomeClient() {
                     <span className="lh-room-code-tag">{room.property.code}</span>
                     <span className="lh-room-avail-tag">
                       <ShieldCheck size={12} />
-                      {room.availableCount} Left
+                      Enquire for Availability
                     </span>
                     <button
                       type="button"
@@ -902,8 +901,8 @@ export default function MultiPropertyHomeClient() {
                     <span className="lh-eyebrow is-gold">PLAN YOUR STAY IN LUCKNOW</span>
                     <h3>Two Premier Addresses. One Timeless Riwaaz.</h3>
                     <p>
-                      Compare live room availability across Sitapur Road &amp; Gomti Nagar and get
-                      instant booking confirmation at official direct tariffs.
+                      Choose your hotel location and send a WhatsApp booking enquiry to
+                      the selected reception for confirmed availability and tariffs.
                     </p>
                   </div>
 
@@ -1043,7 +1042,7 @@ export default function MultiPropertyHomeClient() {
                 <div>
                   <span>Availability</span>
                   <strong style={{ color: '#15803d' }}>
-                    {quickViewRoom.availableCount} Rooms Open
+                    Confirm with Reception
                   </strong>
                 </div>
               </div>

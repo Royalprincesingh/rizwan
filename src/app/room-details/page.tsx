@@ -242,7 +242,7 @@ export default function RoomDetailsPage() {
                   Book Directly for Best Tariffs
                 </h3>
                 <p style={{ color: '#d5d0c7', fontSize: '14px', lineHeight: '1.65', marginBottom: '24px' }}>
-                  Our reception team confirms room availability instantly with no third-party markups. Flexible check-in options available upon prior coordination.
+                  Our reception team confirms room availability with no third-party markups. Flexible check-in options available upon prior coordination.
                 </p>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -282,7 +282,7 @@ export default function RoomDetailsPage() {
                   </Link>
 
                   <a
-                    href={`https://wa.me/918765000122?text=Hello%20Hotel%20Riwaaz%20Inn,%20I%20am%20interested%20in%20booking%20the%20Deluxe%20Double%20Room.`}
+                    href="/booking?property=prop-01"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="button"

@@ -18,7 +18,7 @@ const matrixRows = [
   { feature: 'Hotel Photos & Gallery', status: 'Separate per Property' },
   { feature: 'Room Categories & Layouts', status: 'Separate per Property' },
   { feature: 'Room Prices & Seasonal Offers', status: 'Separate per Property' },
-  { feature: 'Live Room Availability', status: 'Separate per Property' },
+  { feature: 'Room Availability Enquiries', status: 'Separate per Property' },
   { feature: 'On-Site Amenities', status: 'Separate per Property' },
   { feature: 'Direct Reception Contact Number', status: 'Separate per Property' },
   { feature: 'Google Maps & Coordinates', status: 'Separate per Property' },
@@ -34,7 +34,7 @@ export default function PropertiesOverviewClient() {
       <PageHero
         eyebrow="OUR PROPERTIES IN LUCKNOW"
         title="One Brand. Distinct Lucknow Locations."
-        copy="Each Hotel Riwaaz Inn property operates with its own dedicated room categories, live tariffs, gallery, front desk phone number, and Google Map — connected by one seamless reservation system."
+        copy="Each Hotel Riwaaz Inn property operates with its own dedicated room categories, indicative tariffs, gallery, front desk phone number, and Google Map — connected by one WhatsApp enquiry system."
         breadcrumbs={[{ label: 'Our Properties' }]}
       />
 
@@ -42,7 +42,6 @@ export default function PropertiesOverviewClient() {
         <div className="shell">
           <div className="mp-comparison-cards-grid">
             {activeProperties.map((prop) => {
-              const availRooms = prop.rooms.reduce((sum, r) => sum + r.availableCount, 0);
               return (
                 <article key={prop.id} className="mp-property-detail-card">
                   <div className="mp-detail-card-head">
@@ -80,7 +79,7 @@ export default function PropertiesOverviewClient() {
                       <div>
                         <ShieldCheck size={15} className="mp-fact-icon" />
                         <span>
-                          {prop.rooms.length} Room Types &middot; {availRooms} Rooms Currently Open
+                          {prop.rooms.length} Room Types &middot; Enquire for Availability
                         </span>
                       </div>
                     </div>
@@ -169,7 +168,7 @@ export default function PropertiesOverviewClient() {
           <div style={{ marginTop: '36px', textAlign: 'center' }}>
             <Link href="/booking?mode=compare" className="mp-btn-gold">
               <Building2 size={16} />
-              <span>Compare Live Rooms &amp; Book Now</span>
+              <span>Compare Hotels &amp; Enquire</span>
             </Link>
           </div>
         </div>

@@ -18,11 +18,10 @@ import {
 import { useCms } from '@/context/CmsContext';
 
 export default function SinglePropertyPageClient({ slug }: { slug: string }) {
-  const { db, activeProperties } = useCms();
+  const { activeProperties } = useCms();
   const [photoCat, setPhotoCat] = useState<string>('All');
 
   const property =
-    db.properties.find((p) => p.slug === slug) ||
     activeProperties.find((p) => p.slug === slug);
 
   if (!property) {
@@ -143,11 +142,11 @@ export default function SinglePropertyPageClient({ slug }: { slug: string }) {
                 {property.code} &bull; DEDICATED ROOMS &amp; TARIFFS
               </p>
               <h2 style={{ fontFamily: 'var(--font-serif)', color: 'var(--ref-deep-navy)' }}>
-                Rooms &amp; Live Availability
+                Rooms &amp; Booking Enquiries
               </h2>
             </div>
             <p className="lede" style={{ color: 'var(--ref-muted-text)' }}>
-              Exclusive room inventory, direct website pricing, and real-time room availability for{' '}
+              Explore room categories and indicative tariffs. Contact reception to confirm availability for{' '}
               {property.shortName}.
             </p>
           </div>
@@ -160,7 +159,7 @@ export default function SinglePropertyPageClient({ slug }: { slug: string }) {
                   {room.badge && <span className="room-badge">{room.badge}</span>}
                   <span className="room-verified-tag">
                     <ShieldCheck size={13} />
-                    {room.availableCount} of {room.totalInventory} Available
+                    Enquire for Availability
                   </span>
                 </div>
 

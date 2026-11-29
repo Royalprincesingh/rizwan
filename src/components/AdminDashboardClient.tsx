@@ -21,6 +21,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { useCms } from '@/context/CmsContext';
+import { normalizeWhatsApp } from '@/lib/whatsappBooking.mjs';
 import {
   HotelProperty,
   PropertyAmenity,
@@ -146,7 +147,7 @@ export default function AdminDashboardClient() {
       address: newPropAddress.trim() || `${newPropArea.trim()}, Lucknow, Uttar Pradesh`,
       phone: newPropPhone.trim() || '+91 87650 00122',
       secondaryPhone: '+91 91200 00575',
-      whatsapp: '918765000122',
+      whatsapp: '',
       email: `${slug}@hotelriwaazinn.com`,
       latitude: 26.85,
       longitude: 80.95,
@@ -563,6 +564,14 @@ export default function AdminDashboardClient() {
                             handleUpdatePropertyField(prop.id, 'phone', e.target.value)
                           }
                         />
+                      </label>
+                      <label>
+                        <span>Booking WhatsApp Number (with country code)</span>
+                        <input type="tel" key={prop.whatsapp} defaultValue={prop.whatsapp} placeholder="919876543210" onBlur={(e) => {
+                          const raw=e.target.value.trim(); const number=normalizeWhatsApp(raw);
+                          if(raw&&!number){notify('Enter a valid WhatsApp number.');e.target.value=prop.whatsapp;return;}
+                          if(number!==prop.whatsapp)void handleUpdatePropertyField(prop.id,'whatsapp',number);
+                        }}/>
                       </label>
                       <label className="full">
                         <span>Physical Address</span>
