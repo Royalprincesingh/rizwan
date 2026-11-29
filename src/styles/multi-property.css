@@ -5948,3 +5948,29 @@ footer.ref-site-footer {
   }
 }
 
+
+/* WhatsApp booking enquiry */
+.wa-booking{max-width:920px;margin:0 auto;display:grid;gap:24px;color:var(--ref-deep-navy)}
+.wa-booking-section{min-width:0;margin:0;border:1px solid var(--ref-border-gold,#e5d7bd);border-radius:16px;background:#fff;padding:22px}
+.wa-booking-section legend{font-weight:700;font-size:19px;padding:0 8px;color:var(--ref-deep-navy)}
+.wa-booking-section>p{margin:0 0 16px;color:var(--ref-muted-text)}
+.wa-hotel-grid,.wa-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wa-hotel-card{position:relative;display:flex;flex-direction:column;gap:0;overflow:hidden;border:2px solid #e7e1d7;border-radius:12px;background:#fff;cursor:pointer}
+.wa-hotel-card.selected{border-color:#b28a4a;box-shadow:0 0 0 2px #b28a4a33}
+.wa-hotel-card:focus-within{outline:2px solid #b28a4a;outline-offset:3px}
+.wa-hotel-card input{position:absolute;top:12px;right:12px;width:22px;height:22px;accent-color:#a37b3c;z-index:1}
+.wa-hotel-card img{display:block;width:100%;height:150px;object-fit:cover}
+.wa-hotel-info{padding:15px;display:grid;gap:7px}
+.wa-hotel-info span{display:flex;gap:6px;align-items:center;color:#8a682f}
+.wa-hotel-info small{color:var(--ref-muted-text);line-height:1.5}
+.wa-form-grid label{display:grid;gap:7px;font-size:14px;font-weight:600;min-width:0}
+.wa-form-grid input,.wa-form-grid select,.wa-form-grid textarea{width:100%;min-width:0;border:1px solid #d8d4cd;border-radius:8px;padding:12px;background:white;color:#172535;font:inherit;box-sizing:border-box}
+.wa-form-grid input:focus,.wa-form-grid select:focus,.wa-form-grid textarea:focus{outline:2px solid #b28a4a;outline-offset:1px}
+.wa-full{grid-column:1/-1}
+.wa-booking-action{border:1px solid #e5d7bd;border-radius:16px;background:#fff;padding:22px;display:grid;gap:12px}
+.wa-booking-action p{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0}
+.wa-booking-action small{color:var(--ref-muted-text);text-align:center;line-height:1.6}
+.wa-submit{display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:10px;background:#12805c;color:white;padding:15px 20px;font:inherit;font-weight:700;cursor:pointer}
+.wa-submit:hover:not(:disabled){background:#0b6748}.wa-submit:disabled{opacity:.55;cursor:not-allowed}
+.wa-error,.wa-booking-action [role=alert]{color:#b42318}
+@media(max-width:600px){.wa-hotel-grid,.wa-form-grid{grid-template-columns:1fr}.wa-booking-section,.wa-booking-action{padding:15px}.wa-booking{gap:18px}}

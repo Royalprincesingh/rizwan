@@ -1,12 +1,7 @@
-import type { Metadata } from 'next';
+import type {Metadata} from 'next';
 import AdminDashboardClient from '@/components/AdminDashboardClient';
-
-export const metadata: Metadata = {
-  title: 'Unified Multi-Property Admin Panel | Hotel Riwaaz Inn, Lucknow',
-  description:
-    'Manage Hotel Riwaaz Inn properties, rooms, bookings, live pricing, availability calendar, customer CRM, gallery, amenities, payments, and website content from one admin dashboard.',
-};
-
-export default function AdminPage() {
-  return <AdminDashboardClient />;
-}
+import AdminLogin from '@/components/AdminLogin';
+import {isAdmin,adminConfigured} from '@/lib/adminSession';
+export const dynamic='force-dynamic';
+export const metadata:Metadata={title:'Hotel Riwaaz Inn — Admin',robots:{index:false,follow:false}};
+export default async function AdminPage(){return await isAdmin()?<AdminDashboardClient/>:<AdminLogin configured={adminConfigured()}/>;}

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CmsDatabase, initialCmsDatabase } from '@/data/multiPropertyData';
 
-const STORE_FILE = path.join(process.cwd(), 'src', 'data', 'cms-runtime.json');
+const STORE_FILE = process.env.RIWAAZ_CMS_FILE || path.join(process.cwd(), 'src', 'data', 'cms-runtime.json');
 
 export function normalizeCmsDb(raw: Partial<CmsDatabase> | null | undefined): CmsDatabase {
   if (!raw || typeof raw !== 'object') {
@@ -45,9 +45,12 @@ export function writeCmsStore(nextDb: CmsDatabase): CmsDatabase {
   const normalized = normalizeCmsDb(nextDb);
   try {
     fs.mkdirSync(path.dirname(STORE_FILE), { recursive: true });
-    fs.writeFileSync(STORE_FILE, JSON.stringify(normalized, null, 2), 'utf8');
+    const temporary = STORE_FILE + '.tmp';
+    fs.writeFileSync(temporary, JSON.stringify(normalized, null, 2), {encoding:'utf8',mode:0o600});
+    fs.renameSync(temporary, STORE_FILE);
   } catch (err) {
     console.error('Failed to persist CMS runtime JSON:', err);
+    throw err;
   }
   return normalized;
 }

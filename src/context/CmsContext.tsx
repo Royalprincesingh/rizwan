@@ -12,6 +12,7 @@ interface CmsContextValue {
   db: CmsDatabase;
   activeProperties: HotelProperty[];
   isHydrated: boolean;
+  cmsLoadFailed: boolean;
   saveDatabase: (nextDb: CmsDatabase) => Promise<void>;
   createBooking: (
     bookingInput: Omit<BookingRecord, 'id' | 'referenceCode' | 'createdAt'>
@@ -23,6 +24,7 @@ const CmsContext = createContext<CmsContextValue>({
   db: initialCmsDatabase,
   activeProperties: initialCmsDatabase.properties.filter((p) => p.active),
   isHydrated: false,
+  cmsLoadFailed: false,
   saveDatabase: async () => {},
   createBooking: async () => {
     throw new Error('CmsProvider not mounted');
@@ -33,13 +35,15 @@ const CmsContext = createContext<CmsContextValue>({
 export function CmsProvider({ children }: { children: React.ReactNode }) {
   const [db, setDb] = useState<CmsDatabase>(initialCmsDatabase);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [cmsLoadFailed, setCmsLoadFailed] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     fetch('/api/cms', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => { if (!res.ok) throw new Error('CMS request failed'); return res.json(); })
       .then((data: Partial<CmsDatabase> | null) => {
-        if (mounted && data && Array.isArray(data.properties) && data.properties.length > 0) {
+        if (!data || !Array.isArray(data.properties)) throw new Error('Invalid CMS response');
+        if (mounted) {
           setDb({
             brandContent: {
               ...initialCmsDatabase.brandContent,
@@ -47,14 +51,14 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
             },
             properties: data.properties,
             offers: Array.isArray(data.offers) ? data.offers : initialCmsDatabase.offers,
-            bookings: Array.isArray(data.bookings) ? data.bookings : initialCmsDatabase.bookings,
+            bookings: Array.isArray(data.bookings) ? data.bookings : [],
             customers: Array.isArray(data.customers)
               ? data.customers
-              : initialCmsDatabase.customers,
+              : [],
           });
         }
       })
-      .catch(() => {})
+      .catch(() => { if (mounted) setCmsLoadFailed(true); })
       .finally(() => {
         if (mounted) setIsHydrated(true);
       });
@@ -71,12 +75,14 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nextDb),
       });
-      if (res.ok) {
-        const saved = (await res.json()) as CmsDatabase;
-        setDb(saved);
-      }
+      if (!res.ok) throw new Error('CMS save failed');
+      const saved = (await res.json()) as CmsDatabase;
+      setDb(saved);
     } catch (err) {
       console.error('Failed to persist CMS changes:', err);
+      const latest = await fetch('/api/cms',{cache:'no-store'}).catch(()=>null);
+      if(latest?.ok) setDb(await latest.json());
+      throw err;
     }
   }, []);
 
@@ -115,6 +121,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
         db,
         activeProperties,
         isHydrated,
+        cmsLoadFailed,
         saveDatabase,
         createBooking,
         resetDatabase,
