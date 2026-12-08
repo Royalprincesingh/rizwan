@@ -1,7 +1,21 @@
-import type {Metadata} from 'next';
+'use client';
+
+import { useState, useEffect } from 'react';
 import AdminDashboardClient from '@/components/AdminDashboardClient';
 import AdminLogin from '@/components/AdminLogin';
-import {isAdmin,adminConfigured} from '@/lib/adminSession';
-export const dynamic='force-dynamic';
-export const metadata:Metadata={title:'Hotel Riwaaz Inn — Admin',robots:{index:false,follow:false}};
-export default async function AdminPage(){return await isAdmin()?<AdminDashboardClient/>:<AdminLogin configured={adminConfigured()}/>;}
+
+export default function AdminPage() {
+  const [authed, setAuthed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const session =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('riwaaz_admin_session') ||
+          sessionStorage.getItem('riwaaz_admin_session')
+        : null;
+    setAuthed(!!session);
+  }, []);
+
+  if (authed === null) return null;
+  return authed ? <AdminDashboardClient /> : <AdminLogin configured={true} />;
+}

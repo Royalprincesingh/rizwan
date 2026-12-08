@@ -19,6 +19,7 @@ import {
   Trash2,
   Users,
   ClipboardList,
+  KeyRound,
 } from 'lucide-react';
 import { useCms } from '@/context/CmsContext';
 import { normalizeWhatsApp, indiaToday } from '@/lib/whatsappBooking.mjs';
@@ -26,6 +27,7 @@ import AdminImageUpload from './AdminImageUpload';
 import WebsiteMediaManager from './WebsiteMediaManager';
 import RoomCardManager from './RoomCardManager';
 import ReviewManager from './ReviewManager';
+import AdminPasswordManager from './AdminPasswordManager';
 import {
   HotelProperty,
   PropertyAmenity,
@@ -45,7 +47,8 @@ type AdminTab =
   | 'reports'
   | 'content'
   | 'media'
-  | 'reviews';
+  | 'reviews'
+  | 'security';
 
 const navItems: { id: AdminTab; label: string; Icon: React.ElementType }[] = [
   { id: 'properties', label: 'Property Management', Icon: Building2 },
@@ -60,6 +63,7 @@ const navItems: { id: AdminTab; label: string; Icon: React.ElementType }[] = [
   { id: 'amenities', label: 'Amenities Management', Icon: Sparkles },
   { id: 'reports', label: 'Payments & Reports', Icon: BarChart3 },
   { id: 'content', label: 'Website Content Management', Icon: FileText },
+  { id: 'security', label: 'Admin Security & Password', Icon: KeyRound },
 ];
 
 export default function AdminDashboardClient() {
@@ -388,7 +392,29 @@ export default function AdminDashboardClient() {
               <ExternalLink size={15} />
               <span>View Live Website</span>
             </Link>
-            <button type="button" className="mp-btn-outline light" onClick={async()=>{const res=await fetch('/api/admin/session',{method:'DELETE'});if(res.ok)window.location.reload();else notify('Sign out failed');}}>Sign out</button>
+            <button
+              type="button"
+              className={`mp-btn-outline light ${activeTab === 'security' ? 'active' : ''}`}
+              onClick={() => setActiveTab('security')}
+              title="Change admin login password"
+            >
+              <KeyRound size={14} />
+              <span>Change Password</span>
+            </button>
+            <button
+              type="button"
+              className="mp-btn-outline light"
+              onClick={async () => {
+                try { await fetch('/api/admin/session', { method: 'DELETE' }); } catch {}
+                if (typeof window !== 'undefined') {
+                  localStorage.removeItem('riwaaz_admin_session');
+                  sessionStorage.removeItem('riwaaz_admin_session');
+                }
+                window.location.reload();
+              }}
+            >
+              Sign out
+            </button>
             <button
               type="button"
               onClick={async () => {
@@ -933,7 +959,7 @@ export default function AdminDashboardClient() {
 
               <div className="mp-admin-add-card">
                 <h3>Upload photos to {currentProperty.shortName}</h3>
-                <p>Choose the category and caption before uploading. New photos appear automatically at the top of this hotel's editorial gallery.</p>
+                <p>Choose the category and caption before uploading. New photos appear automatically at the top of this hotel&apos;s editorial gallery.</p>
                 <div className="mp-admin-form-grid">
                   <label><span>Category</span><select value={newPhotoCategory} onChange={e=>setNewPhotoCategory(e.target.value as PropertyPhoto['category'])}>{['Exterior','Rooms','Interiors','Bathroom','Dining'].map(cat=><option key={cat} value={cat}>{cat==='Interiors'?'Reception & interiors':cat}</option>)}</select></label>
                   <label><span>Photo title (optional)</span><input value={newPhotoCaption} onChange={e=>setNewPhotoCaption(e.target.value)} maxLength={120} placeholder="e.g. Deluxe guest room"/></label>
@@ -1221,6 +1247,12 @@ export default function AdminDashboardClient() {
                 </button>
               </div>
             </div>
+          )}
+
+          {activeTab === 'security' && (
+            <AdminPasswordManager
+              onPasswordChanged={() => notify('Admin password updated successfully!')}
+            />
           )}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { ADMIN_COOKIE, adminConfigured, verifyPassword, makeSession, sameOrigin, sessionOptions } from '@/lib/adminSession';
+import { ADMIN_COOKIE, adminConfigured, verifyPasswordAsync, makeSession, sameOrigin, sessionOptions } from '@/lib/adminSession';
 export const runtime='nodejs';
 let failures=0, resetAt=0;
 export async function POST(req:Request){
@@ -9,7 +9,8 @@ export async function POST(req:Request){
  if(failures>=10)return NextResponse.json({error:'Too many attempts. Try again shortly.'},{status:429});
  try{
    const body=await req.json();
-   if(typeof body.password!=='string'||body.password.length>1024||!verifyPassword(body.password)){failures++;return NextResponse.json({error:'Invalid password'},{status:401});}
+   const valid = typeof body.password === 'string' && body.password.length <= 1024 && (await verifyPasswordAsync(body.password));
+   if(!valid){failures++;return NextResponse.json({error:'Invalid password'},{status:401});}
    failures=0;
    const res=NextResponse.json({ok:true});
    res.cookies.set(ADMIN_COOKIE,makeSession(),sessionOptions);return res;

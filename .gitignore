@@ -27,15 +27,17 @@ yarn-error.log*
 .env*.local
 .env
 
-# vercel
+# vercel & firebase
 .vercel
+.firebase
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-# runtime cms store
+# runtime cms and auth stores
 src/data/cms-runtime.json
+src/data/admin-auth.json
 
 
 /storage/media/

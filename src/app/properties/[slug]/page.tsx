@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import SinglePropertyPageClient from '@/components/SinglePropertyPageClient';
 import { initialCmsDatabase } from '@/data/multiPropertyData';
 
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return initialCmsDatabase.properties.map((prop) => ({

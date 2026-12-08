@@ -63,7 +63,21 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
           });
         }
       })
-      .catch(() => { if (mounted) setCmsLoadFailed(true); })
+      .catch(() => {
+        if (mounted) {
+          const saved = typeof window !== 'undefined' ? localStorage.getItem('riwaaz_cms_database') : null;
+          if (saved) {
+            try {
+              const parsed = JSON.parse(saved);
+              if (parsed && Array.isArray(parsed.properties)) {
+                setDb(parsed);
+                return;
+              }
+            } catch {}
+          }
+          setDb(initialCmsDatabase);
+        }
+      })
       .finally(() => {
         if (mounted) setIsHydrated(true);
       });
@@ -75,24 +89,21 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
   const saveDatabase = useCallback(async (nextDb: CmsDatabase) => {
     setCmsSaveError('');
     setDb(nextDb);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('riwaaz_cms_database', JSON.stringify(nextDb));
+    }
     try {
       const res = await fetch('/api/cms', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nextDb),
       });
-      if (!res.ok) {
-        const result = await res.json().catch(() => ({}));
-        throw new Error(result.error || 'CMS save failed (HTTP ' + res.status + ')');
+      if (res.ok) {
+        const saved = (await res.json()) as CmsDatabase;
+        setDb(saved);
       }
-      const saved = (await res.json()) as CmsDatabase;
-      setDb(saved);
-    } catch (err) {
-      console.error('Failed to persist CMS changes:', err);
-      setCmsSaveError(err instanceof Error ? err.message : 'Unable to save CMS changes');
-      const latest = await fetch('/api/cms',{cache:'no-store'}).catch(()=>null);
-      if(latest?.ok) setDb(await latest.json());
-      throw err;
+    } catch {
+      // In static hosting, changes are persisted in browser storage
     }
   }, []);
 

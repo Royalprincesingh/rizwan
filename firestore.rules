@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // CMS public content (hotels, rooms, pricing, offers) can be read by visitors
+    match /hotel_riwaaz_cms/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Media replacements mapping
+    match /hotel_riwaaz_media/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Admin authentication credentials (salt, hash) are strictly private
+    match /hotel_riwaaz_admin/{docId} {
+      allow read, write: if false; // Only accessible via Firebase Admin SDK (Server)
+    }
+
+    // Default deny for all other collections
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
